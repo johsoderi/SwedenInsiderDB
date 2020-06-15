@@ -11,7 +11,7 @@
 
 #----/ API KEYS /-----------------------------------------------------------------------------------------------#
 mapBoxApiKey = "pk.eyJ1Ijoiam9oc29kZXJpIiwiYSI6ImNrYXBnZ3VkazAzdXMycXQ1d2NjbTdyZ2QifQ.y1Vwj5eHXKHrtfPx53ctdw"
-# The above API key is just an example, but you can get one for free over at mapbox.com!
+# The above API key is just an example and won't work, but you can get one for free over at api.mapbox.com!
 #---------------------------------------------------------------------------------------------------------------#
 
 #####| BEGIN STYLING CODE |##################################################################
@@ -82,6 +82,7 @@ class ContextManager:
     The "self.debugLevel" setting takes a value between 0-2:
     0: Debug off, 1: Critical exceptions, 2: All exceptions
     Examples:
+    0:  ease = ContextManager()
     1:  with ease: x = 1 / 0
         if ease.ex:
             print("Gasp! How could this possibly go wrong!?")
@@ -167,56 +168,10 @@ class GibData:
         }
         return placeData
 
-    def searchPostCode(self, postalCode):
-        postalCode = postalCode.replace(" ", "")
+    def findByKey(self, kindOfStuff, value):
         placeData = []
         for place in self.database:
-            if place["postalCode"] == postalCode:
-                placeData = {
-                    'postalCode': place["postalCode"],
-                    'postalTown': place["postalTown"],
-                    'county': place["county"],
-                    'municipality': place["municipality"],
-                    'muniCode': place["muniCode"],
-                    'lat': float(place["lat"]),
-                    'lon': float(place["lon"])
-                }
-        return placeData
-
-    def searchTown(self, town):
-        placeData = []
-        for place in self.database:
-            if place["postalTown"].lower() == town.lower():
-                placeData = {
-                    'postalCode': place["postalCode"],
-                    'postalTown': place["postalTown"],
-                    'county': place["county"],
-                    'municipality': place["municipality"],
-                    'muniCode': place["muniCode"],
-                    'lat': float(place["lat"]),
-                    'lon': float(place["lon"])
-                }
-        return placeData
-
-    def searchMuni(self, muni):
-        placeData = []
-        for place in self.database:
-            if place["municipality"].lower() == muni.lower():
-                placeData = {
-                    'postalCode': place["postalCode"],
-                    'postalTown': place["postalTown"],
-                    'county': place["county"],
-                    'municipality': place["municipality"],
-                    'muniCode': place["muniCode"],
-                    'lat': float(place["lat"]),
-                    'lon': float(place["lon"])
-                }
-        return placeData
-
-    def searchCnty(self, cnty):
-        placeData = []
-        for place in self.database:
-            if place["county"].lower() == cnty.lower():
+            if place[kindOfStuff].lower() == value.lower():
                 placeData = {
                     'postalCode': place["postalCode"],
                     'postalTown': place["postalTown"],
@@ -294,9 +249,17 @@ class GibData:
             if ("lat" in lineDict) & ("lon" in lineDict) & ("addr:postcode" in lineDict):
                 if len(lineDict["addr:postcode"]) == 5:
                     try:
-                        lineDict = { "postalCode": lineDict["addr:postcode"], "postalTown": lineDict["addr:city"].title(), "lat": lineDict["lat"], "lon": lineDict["lon"] }
+                        lineDict = {
+                            "postalCode": lineDict["addr:postcode"],
+                            "postalTown": lineDict["addr:city"].title(),
+                            "lat": lineDict["lat"], "lon": lineDict["lon"]
+                        }
                     except:
-                        lineDict = { "postalCode": lineDict["addr:postcode"], "postalTown": "", "lat": lineDict["lat"], "lon": lineDict["lon"] }
+                        lineDict = {
+                            "postalCode": lineDict["addr:postcode"],
+                            "postalTown": "", "lat": lineDict["lat"],
+                            "lon": lineDict["lon"]
+                        }
                     self.upprorList.append(lineDict)
         return self.upprorList
 
@@ -326,7 +289,7 @@ class GibData:
                 print("Building geocoding database ["+str(i)+"/"+size+"] Time elapsed: "+str(datetime.now() - start)[0:7])
                 theLine = line.split("\t")
                 muniCode = theLine[6]
-                if len(muniCode) == 3: # The municipality codes are missing leading zeroes.
+                if len(muniCode) == 3: # The municipality codes in geodata.txt are missing the leading zeroes.
                     muniCode = ("0" + str(muniCode))
                 postalCode = theLine[1].replace(" ", "")
                 lineDict = {
@@ -552,6 +515,7 @@ class Menu:
         if self.menuChoice == "C" or self.menuChoice == "c":
             draw.drawFrame()
             mv(35,0)
+            latestCrime.update()
             print(latestCrime.text)
             print(f"{y}")
             self.menu()
@@ -676,12 +640,23 @@ class Maps(GeneralApi):
         self.height = height
         self.mapBoxApiKey = key
         self.mapFileName = fileName
+        self.indicator = "https%3A%2F%2Fqr.ax%2Fm537"
         self.update()
     def update(self):
-        self.urlList = ["https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/url-https%3A%2F%2Fqr.ax%2Fm537(", str(placeData['lon']), ",",
-                        str(placeData['lat']), ")/", str(placeData['lon']),
-                        ",", str(placeData['lat']), ",", str(zoomLevel), "/", str(self.width), "x", str(self.height),
-                        "?access_token=", self.mapBoxApiKey, "&logo=false"]
+        self.urlList = [
+            "https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/url-",
+            self.indicator, "(",
+            str(placeData['lon']), ",",
+            str(placeData['lat']), ")/",
+            str(placeData['lon']), ",",
+            str(placeData['lat']), ",",
+            str(zoomLevel), "/",
+            str(self.width), "x",
+            str(self.height),
+            "?access_token=",
+            self.mapBoxApiKey,
+            "&logo=false"
+        ]
         url = "".join(self.urlList)
         self.getStuff(url, self.mapFileName)
 
@@ -692,6 +667,8 @@ class Crimes(GeneralApi):
     # the same, but the possibility is there :)
     # https://brottsplatskartan.se/api/eventsNearby?lat=59.32&lng=18.06
     def __init__(self):
+        self.update()
+    def update(self):
         self.urlList = ["https://brottsplatskartan.se/api/eventsNearby?lat=", str(placeData['lat']), "&lng=", str(placeData['lon'])]
         self.url = "".join(self.urlList)
         self.fileName = ""
@@ -726,9 +703,8 @@ class Wikipedia(GeneralApi):
         # might seem entirely appropriate, it is the second largest city in the country and excluding it from
         # this application might cause some fish-smelling dude named Glenn to choke on his herring just as he's
         # reaching the punchline of some hilarious dad-joke. We wouldn't want that to happen, so the next line
-        # is dedicated to you, Glenn.
+        # of code is dedicated to you, Glenn.
         municipality = "Gothenburg" if placeData['municipality'] == "Göteborg" else placeData['municipality']
-
         url = "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&titles="\
             + municipality + "_Municipality&exchars=1000&exintro=1&explaintext=1&exsectionformat=plain"
         fileName = ""
@@ -737,7 +713,7 @@ class Wikipedia(GeneralApi):
         with ease: self.text = list(wikiTextDict["query"]["pages"].values())[0]["extract"]
         if ease.ex: self.text = "N/A"
         wikiEntityUrl = "https://en.wikipedia.org/w/api.php?action=query&prop=pageprops&titles="\
-                            + municipality + "_Municipality&format=json"
+                        + municipality + "_Municipality&format=json"
         wikiEntityJson = self.getStuff(wikiEntityUrl, fileName)
         wikiEntityDict = json.loads(wikiEntityJson)
         with ease:
@@ -771,8 +747,8 @@ class Politics:
         self.text = self.getPartyList()
     def getPartyList(self):
         payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07+BaraEjAggr","values":[placeData['muniCode']]}},\
-                    {"code":"ContentsCode","selection":{"filter":"item","values":["ME0104B2"]}},{"code":"Tid",\
-                    "selection":{"filter": "item","values":["2018"]}}],"response":{"format":"json"}}
+                  {"code":"ContentsCode","selection":{"filter":"item","values":["ME0104B2"]}},{"code":"Tid",\
+                   "selection":{"filter": "item","values":["2018"]}}],"response":{"format":"json"}}
         resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=json.dumps(payload))
         # The response data is preceded with a BOM signature, so it can't be used as a dict directly, we have to shave it off first.
         data = resp.text.encode().decode("utf-8-sig")
@@ -799,14 +775,22 @@ class Politics:
             colors["Sverigedemokraterna"] = fYel
             colors["Övriga"] = fWht
             descr = {}
-            descr["Moderaterna"] = "\33[38;5;184;48;5;233m  Right-wing conservatives. Leaders in murky oil biz. Peddled away our healthcare system to friends for peanuts."
-            descr["Centerpartiet"] = "\33[38;5;184;48;5;233m  Centre-right liberals/farmers. Relevant outside of the capital city walls, I suppose. Fierce redheaded leader."
-            descr["Liberalerna"] = "\33[38;5;184;48;5;233m  Conservatives/Neo-liberals. Formerly known as the 'People's Party', now rocking a cock logo. Good for them!"
-            descr["Kristdemokraterna"] = "\33[38;5;184;48;5;233m  Christian conservatives. Because Jesus was such a capitalist I guess? I wonder what went down in that temple!"
-            descr["Miljöpartiet"] = "\33[38;5;184;48;5;233m  Hard to place on a scale. Used to be more left-leaning and friends with VP, now environment always numbah 1."
-            descr["Socialdemokraterna"] = "\33[38;5;184;48;5;233m  Centre-left. Traditionally leftists/SocDems, but their coats are really catching wind these recent years."
-            descr["Vänsterpartiet"] = "\33[38;5;184;48;5;233m  The only leftist party still in the game to some degree. They never gain much power, but keep their stance."
-            descr["Sverigedemokraterna"] = "\33[38;5;184;48;5;233m  Likes to dress up as Hitler, but cries about bullying when no-one wants to play Goebbels. Watch out for iron bars!"
+            descr["Moderaterna"] = "\33[38;5;184;48;5;233m  Right-wing conservatives. Leaders in murky oil biz. " \
+                                 + "Peddled away our healthcare system to friends for peanuts."
+            descr["Centerpartiet"] = "\33[38;5;184;48;5;233m  Centre-right liberals/farmers. Relevant outside of the " \
+                                   + "capital city walls, I suppose. Fierce redheaded leader."
+            descr["Liberalerna"] = "\33[38;5;184;48;5;233m  Conservatives/Neo-liberals. Formerly known as the 'People's " \
+                                 + "Party', now rocking a cock logo. Good for them!"
+            descr["Kristdemokraterna"] = "\33[38;5;184;48;5;233m  Christian conservatives. Because Jesus was such a " \
+                                       + "capitalist I guess? I wonder what went down in that temple!"
+            descr["Miljöpartiet"] = "\33[38;5;184;48;5;233m  Hard to place on a scale. Used to be more left-leaning and " \
+                                  + "friends with VP, now environment always numbah 1."
+            descr["Socialdemokraterna"] = "\33[38;5;184;48;5;233m  Centre-left. Traditionally leftists/SocDems, but " \
+                                        + "their coats are really catching wind these recent years."
+            descr["Vänsterpartiet"] = "\33[38;5;184;48;5;233m  The only leftist party still in the game to some degree. " \
+                                    + "They never gain much power, but keep their stance."
+            descr["Sverigedemokraterna"] = "\33[38;5;184;48;5;233m  Likes to dress up as Hitler, but cries about bullying " \
+                                         + "when no-one wants to play Goebbels. Watch out for iron bars!"
             descr["Övriga"] = "\33[38;5;184;48;5;233m  The, as one may call them, rest."
             name = [None] * 9
             votes = [None] * 9
@@ -898,7 +882,8 @@ class Dating:
             for i in range(agesTot*3, agesTot*4):
                 widow += int(data["data"][i]["values"][0])
             percentSingle = ((single+divorced+widow)/(married+single+divorced+widow))*100
-            print(f"Number of singles in {placeData['municipality']} out of the {single+married+divorced+widow} people matching your target group:")
+            print(f"Number of singles in {placeData['municipality']} out of the {single+married+divorced+widow} " \
+                  f"people matching your target group:")
             mv(55,0)
             for i in range(1,101):
                 mv(55,0)
@@ -927,23 +912,24 @@ class Search:
         pass
     def type(self):
         mv(35,0)
-        print(f"\33[38;5;184;48;5;233mDo you want to search for {o}T{y}own (Postort), {o}M{y}unicipality (Kommun), {o}C{y}ounty (Län), {o}P{y}ostcode (Postnummer) or {o}L{y}ong+Lat?")
+        print(f"\33[38;5;184;48;5;233mDo you want to search for {o}T{y}own (Postort), " \
+            + f"{o}M{y}unicipality (Kommun), {o}C{y}ounty (Län), {o}P{y}ostcode (Postnummer) or {o}L{y}ong+Lat?")
         searchType = menu.getch()
-        if searchType.lower() == "t": self.sTown()
-        elif searchType.lower() == "m": self.sMuni()
-        elif searchType.lower() == "c": self.sCnty()
-        elif searchType.lower() == "p": self.sPost()
-        elif searchType.lower() == "l": self.sLoLa()
+        if searchType.lower() == "t": self.searchKey("postalTown","Postort/Town")
+        elif searchType.lower() == "m": self.searchKey("municipality","Kommun/Municipality")
+        elif searchType.lower() == "c": self.searchKey("county","Län/County")
+        elif searchType.lower() == "p": self.searchKey("postalCode","Postnummer/Post code")
+        elif searchType.lower() == "l": self.searchLoLa()
         else: print("Cancelled.")
 
-    def sPost(self):
+    def searchKey(self, key, text):
         global placeData
         draw.drawFrame()
         mv(35,0)
-        term = input("\33[38;5;184;48;5;233mPostnummer/Post code: ")
+        term = input(f"\33[38;5;184;48;5;233m{text}: ")
         print("Searching...")
-        term = term.rstrip()
-        newPlaceData = bigData.searchPostCode(term)
+        term = term.rstrip().replace(" ", "") if key == "postalCode" else term.rstrip()
+        newPlaceData = bigData.findByKey(key, term)
         if newPlaceData:
             placeData = newPlaceData
             zoomLevel = 2
@@ -959,76 +945,7 @@ class Search:
         else:
             print("Found nothing.")
 
-    def sTown(self):
-        global placeData
-        draw.drawFrame()
-        mv(35,0)
-        term = input("\33[38;5;184;48;5;233mPostort/Town: ")
-        print("Searching...")
-        term = term.rstrip()
-        newPlaceData = bigData.searchTown(term)
-        if newPlaceData:
-            placeData = newPlaceData
-            zoomLevel = 2
-            map.update()
-            mv(35,0)
-            wiki.update()
-            mapImg = Image(name="tmp/map.jpg", width=118)
-            coatImg = Image(name="tmp/coat.png", width=32)
-            draw.drawFrame()
-            mv(35,0)
-            print(textwrap.fill(wiki.text, 110), y)
-            menu.menu()
-        else:
-            print("Found nothing.")
-
-    def sMuni(self):
-        global placeData
-        draw.drawFrame()
-        mv(35,0)
-        term = input("\33[38;5;184;48;5;233mKommun/Municipality: ")
-        print("Searching...")
-        term = term.rstrip()
-        newPlaceData = bigData.searchMuni(term)
-        if newPlaceData:
-            placeData = newPlaceData
-            zoomLevel = 2
-            map.update()
-            mv(35,0)
-            wiki.update()
-            mapImg = Image(name="tmp/map.jpg", width=118)
-            coatImg = Image(name="tmp/coat.png", width=32)
-            draw.drawFrame()
-            mv(35,0)
-            print(textwrap.fill(wiki.text, 110), y)
-            menu.menu()
-        else:
-            print("Found nothing.")
-
-    def sCnty(self):
-        global placeData
-        draw.drawFrame()
-        mv(35,0)
-        term = input("\33[38;5;184;48;5;233mLän/County: ")
-        print("Searching...")
-        term = term.rstrip()
-        newPlaceData = bigData.searchMuni(term)
-        if newPlaceData:
-            placeData = newPlaceData
-            zoomLevel = 2
-            map.update()
-            mv(35,0)
-            wiki.update()
-            mapImg = Image(name="tmp/map.jpg", width=118)
-            coatImg = Image(name="tmp/coat.png", width=32)
-            draw.drawFrame()
-            mv(35,0)
-            print(textwrap.fill(wiki.text, 110), y)
-            menu.menu()
-        else:
-            print("Found nothing.")
-
-    def sLoLa(self):
+    def searchLoLa(self):
         global placeData
         draw.drawFrame()
         mv(35,0)
