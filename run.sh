@@ -5,7 +5,7 @@ SCRIPTPATH="$( cd "$(dirname "$0")" ; pwd -P )"
 echo "$SCRIPTPATH"
 echo Creating virtual environment...
 python3 -m venv "$SCRIPTPATH"/tmp/VirtEnv
-echo Klart.
+echo Done.
 echo Activating the virtual environment...
 source "$SCRIPTPATH"/tmp/VirtEnv/bin/activate
 echo Done.
