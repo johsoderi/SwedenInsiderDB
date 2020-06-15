@@ -1,0 +1,1089 @@
+#!/usr/local/bin/python3
+# -*- coding: utf-8 -*-
+
+# Course: Programmering & Systemering (Programming & Systems Design) - DevOps2018 @Nackademin, Stockholm, Sweden
+# Project name: "SwedenInsiderDB"
+# Author: johsoderi
+# Recommended Terminal settings:
+# Size: 118*57
+# Font: PT Mono Regular 12p, Line spacing: 0,929
+# Declare as XTerm-256color. Display ANSI colors.
+
+#----/ API KEYS /-----------------------------------------------------------------------------------------------#
+mapBoxApiKey = "YOUR-MAPBOX-API-KEY-GOES-HERE"
+#---------------------------------------------------------------------------------------------------------------#
+
+#####| BEGIN STYLING CODE |##################################################################
+# This is a template I made for stuff I want in most projects...                            #
+#----/ Imports /-----------------------------------------------------------------------------
+import os
+import platform
+#----/ Functions /---------------------------------------------------------------------------
+def senBlirAlltSvart():                                                   # Clears the screen
+    if (os.name == "posix"): os.system("clear")
+    elif (platform.system() == "Windows"): os.system("cls")# I'll keep this in here, although
+    else: pass                                                   # this script is POSIX only.
+def ln (newLines=1):                                # ln() prints 1 new line. ln(3) prints 3.
+    print("\n" * newLines, end = "")
+def mv(row, col):                                                          # Move text cursor
+    print(f"\33[{row};{col}H",end="")
+    return ""
+#----/ Color & Style /-----------------------------------------------------------------------
+# For a great overview of ANSI escape sequences, see:
+# https://stackoverflow.com/a/33206814/4329563
+e = '\33['
+fBlk, fRed, fGrn, fYel, fBlu, fMag, fCya, fWht = \
+e+'30m',e+'31m',e+'32m',e+'33m',e+'34m',e+'35m',e+'36m',e+'37m'                  # Text color
+bBlk, bRed, bGrn, bYel, bBlu, bMag, bCya, bWht = \
+e+'40m',e+'41m',e+'42m',e+'43m',e+'44m',e+'45m',e+'46m',e+'47m'            # Background color
+bold, nobold, ital, noital, under, nounder, blink, noblink = \
+e+'1m',e+'22m', e+'3m', e+'23m', e+'4m',e+'24m', e+'5m', e+'25m'                 # Text style
+alloff = e+'0m'                                                         # Reset color & style
+# Styling example:
+# print(f'{bold+bGrn+fRed}These are {bRed+fGrn} some of {bCya+fYel} the color {bWht+fBlk} \
+# variations {bCya+fBlu} you {bYel+fMag} can {bRed+fYel} do!{alloff} \n\nAlso: \
+# {bold}bold{nobold} {ital}ital{noital} {under}under{nounder} {blink}blink{noblink} {alloff}')
+# Some extra color codes:
+o = ForangeBdarkgray = "\33[38;5;166m"
+y = FyellowBdarkgray = "\33[38;5;184;48;5;233m"
+#####| END STYLING CODE |####################################################################
+
+globPath = (os.path.dirname(__file__) + "/")
+
+class VirtualEnvironment:
+    def __init__(self):
+        global globPath
+        self.path = globPath
+        self.result = ""
+        self.showOutput = ""
+        self.showOutput = "&> /dev/null" # To show pip install output, comment this line out.
+    def install_dependencies(self):
+        # The modules installed by this function were previously installed in a virtual environment,
+        # and with the command 'pip freeze > ~/requirements.txt', I got the file containing all
+        # dependencies, which is used here by 'pip install' to get them in the newly created virtualenv.
+        print("\nInstalling necessary modules in the virtual environment...")
+        try:
+            self.result = os.system("pip install -r \"" + self.path + "misc/requirements.txt\"" + self.showOutput)
+            self.result = "Done.\n"
+        except:
+            self.result = "\nAn error occured during installation!\n" + self.result
+            print(self.result)
+            sys.exit()
+        return self.result
+
+class ContextManager:
+    ''' This is my debugger/context manager. Development = obvious exceptions, and
+    I hate how messy the code looks with try/except clauses everywhere. With this
+    class you can simply add "with ease:" before any line you suspect to misbehave.
+    You can choose to print all exceptions to the terminal, or to append them to a
+    log file. An instance of this class can be called with "dangerLevel"
+    (1: Critical, 2: Trivial) and a "contextComment". See examples below.
+    The "self.debugLevel" setting takes a value between 0-2:
+    0: Debug off, 1: Critical exceptions, 2: All exceptions '''
+    from sys import stdout
+    import os.path
+    from textwrap import dedent
+    def __init__(self, dLev=1, comm="N/A"):
+        self.debugLevel = 2
+        #self.log = "/path/to/log"
+        self.log = None
+        self.contextComment,self.dangerLevel,self.ct, self.ex = comm, dLev, 0, False
+        self.levels = [f"\nSchrödingers Exception             \n",
+                       f"\nPotentially Troublesome Exception  \n",
+                       f"\nMostly Harmless Exception          \n"]
+    def __call__(self,dangerLevel,contextComment):
+        self.dangerLevel,self.contextComment = dangerLevel,contextComment
+        return self
+    def __enter__(self): self.ct += 1
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.ex = True if (exc_type != None) else False
+        if (exc_type == None): self.ct -= 1
+        if (exc_type != None) and (self.debugLevel >= self.dangerLevel):
+            if self.log: l = open(self.log, "a+")
+            fileName = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
+            print(f"\n  {'_'*31}{'_'*(len(str(self.ct)))}", file=l if self.log else stdout)
+            print(f"_/ Context Manager - Exception #{self.ct} ",end='', file=l if self.log else stdout)
+            print(f"\\{'_'*(46-(len(str(self.ct))))}",end='', file=l if self.log else stdout)
+            print(f"\n{self.levels[self.dangerLevel]}", file=l if self.log else stdout)
+            print(f"Type: \"{exc_type.__name__}\"\nValue: \"{exc_val}\"", file=l if self.log else stdout)
+            print(f"Doc string: \"{exc_val.__doc__}\"", file=l if self.log else stdout)
+            print(f"Context Comment: {self.contextComment}", file=l if self.log else stdout)
+            print(f"File Name: {fileName}", file=l if self.log else stdout)
+            print(f"Line Number {exc_tb.tb_lineno}:\n", file=l if self.log else stdout)
+            with open(__file__,"r") as s:
+                print(dedent(s.readlines()[exc_tb.tb_lineno-1].rstrip()), file=l if self.log else stdout)
+            print(f"{'_'*80}\n", file=l if self.log else stdout)
+            if self.log: l.close()
+        return True
+
+class GibData:
+    def __init__(self):
+        self.lat = 0.0
+        self.long = 0.0
+        mv(0,0)
+        print((" " * 118) * 57)
+        mv(0,0)
+        try:
+            print("Loading geolocation database...")
+            with open(globPath + 'tmp/geodata.db', 'rb') as f:
+                self.database = pickle.load(f)
+        except:
+            print("Geolocation database not found, building...")
+            self.upprorList = self.fetchUpprorData()
+            self.database = []
+            self.database = self.makeDatabase()
+            with open(globPath + 'tmp/geodata.db', 'wb') as f:
+                pickle.dump(self.database, f, pickle.HIGHEST_PROTOCOL)
+
+    def distance(self, lat1, lon1, lat2, lon2):
+        p = 0.017453292519943295
+        a = 0.5 - cos((lat2-lat1)*p)/2 + cos(lat1*p)*cos(lat2*p) * (1-cos((lon2-lon1)*p)) / 2
+        return 12742 * asin(sqrt(a))
+
+    def gibClosest(self, v):
+        return min(self.database, key=lambda p: self.distance(v['lat'],v['lon'],p['lat'],p['lon']))
+
+    def gibRandom(self):
+        placeData = []
+        randPlace = random.randrange(1, len(self.database))
+        place = self.database[randPlace]
+        placeData = {
+            'postalCode': place["postalCode"],
+            'postalTown': place["postalTown"],
+            'county': place["county"],
+            'municipality': place["municipality"],
+            'muniCode': place["muniCode"],
+            'lat': float(place["lat"]),
+            'lon': float(place["lon"])
+        }
+        return placeData
+
+    def searchPostCode(self, postalCode):
+        postalCode = postalCode.replace(" ", "")
+        placeData = []
+        for place in self.database:
+            if place["postalCode"] == postalCode:
+                placeData = {
+                    'postalCode': place["postalCode"],
+                    'postalTown': place["postalTown"],
+                    'county': place["county"],
+                    'municipality': place["municipality"],
+                    'muniCode': place["muniCode"],
+                    'lat': float(place["lat"]),
+                    'lon': float(place["lon"])
+                }
+        return placeData
+
+    def searchTown(self, town):
+        placeData = []
+        for place in self.database:
+            if place["postalTown"].lower() == town.lower():
+                placeData = {
+                    'postalCode': place["postalCode"],
+                    'postalTown': place["postalTown"],
+                    'county': place["county"],
+                    'municipality': place["municipality"],
+                    'muniCode': place["muniCode"],
+                    'lat': float(place["lat"]),
+                    'lon': float(place["lon"])
+                }
+        return placeData
+
+    def searchMuni(self, muni):
+        placeData = []
+        for place in self.database:
+            if place["municipality"].lower() == muni.lower():
+                placeData = {
+                    'postalCode': place["postalCode"],
+                    'postalTown': place["postalTown"],
+                    'county': place["county"],
+                    'municipality': place["municipality"],
+                    'muniCode': place["muniCode"],
+                    'lat': float(place["lat"]),
+                    'lon': float(place["lon"])
+                }
+        return placeData
+
+    def searchCnty(self, cnty):
+        placeData = []
+        for place in self.database:
+            if place["county"].lower() == cnty.lower():
+                placeData = {
+                    'postalCode': place["postalCode"],
+                    'postalTown': place["postalTown"],
+                    'county': place["county"],
+                    'municipality': place["municipality"],
+                    'muniCode': place["muniCode"],
+                    'lat': float(place["lat"]),
+                    'lon': float(place["lon"])
+                }
+        return placeData
+
+    def fetchUpprorData(self):
+        geoUrl = "https://insamling.postnummeruppror.nu/nightly/samples-with-coordinates.osm.xml"
+        geoPath = venv.path + "tmp/pnu.xml"
+        print("Checking geocoding data: "+venv.path+"tmp/pnu.xml")
+        dlGeo = False
+        try:
+            geoModDateStr = subprocess.check_output("stat -t %c " + geoPath + " 2>/dev/null | cut -f4 -d'\"'", shell=True).decode().rstrip()
+            geoModDate = datetime.strptime(geoModDateStr, '%c')
+            geoFileAge = (datetime.now() - geoModDate).days
+            if geoFileAge > 0:
+                print("Geocoding data is " + str(geoFileAge) + " day(s) old. Starting download...")
+                dlGeo = True
+        except:
+            print("Geocoding data not found. Starting download...")
+            dlGeo = True
+        if dlGeo:
+            start = datetime.now()
+            os.system("(wget -O " + geoPath + " " + geoUrl + " &> "+venv.path+"tmp/processoutput &) &> /dev/null")
+            # Should find a cleaner way for the above, but haven't yet managed to pipe realtime wget output to a var w/o printing to screen...
+            time.sleep(0.5)
+            geoSize = ""
+            while geoSize == "":
+                with open(venv.path+"tmp/processoutput", "r") as p:
+                    lines = p.readlines()
+                try:
+                    geoSize = lines[4].split("(")[1].split(")")[0]
+                except:
+                    mv(5,0)
+                    print("Downloading geocoding data [0K/??M] Time elapsed: "+str(datetime.now()-start)[0:7]+"\n"+geoUrl+" --> "+"./tmp/pnu.xml")
+                    time.sleep(0.5)
+            current = ""
+            processAlive = 1
+            while processAlive > 0:
+                with open(venv.path+"tmp/processoutput", "r") as p:
+                    lines = p.readlines()
+                try:
+                    progressKb = lines[-1].split(".")[0].replace(" ", "")
+                except:
+                    pass
+                progress = progressKb+"/"+geoSize if progressKb else "0K/??M"
+                mv(5,0)
+                print("Downloading geocoding data ["+progress+"] Time elapsed: "+str(datetime.now()-start)[0:7]+"\n"+geoUrl+" --> "+"./tmp/pnu.xml")
+                time.sleep(0.1)
+                processAlive = int(subprocess.check_output("ps -e | grep [w]get | wc -l", shell=True).decode())
+            os.system("rm "+venv.path+"tmp/processoutput")
+        else:
+            print("Geocoding data up to date!")
+        return self.processUpprorData()
+
+    def processUpprorData(self):
+        self.upprorList = []
+        tree = ET.parse(venv.path+'tmp/pnu.xml')
+        root = tree.getroot()
+        upprorSize = len(root)
+        i = 0
+        start = datetime.now()
+        for elem in root:
+            i += 1
+            mv(7,0)
+            print("Processing geocoding data from postnummeruppror.nu ["+str(i)+"/"+str(upprorSize)+"] Time elapsed: "+str(datetime.now() - start)[0:7])
+            lineDict = {'lat': float(elem.attrib['lat']), 'lon': float(elem.attrib['lon'])}
+            for part in elem:
+                lineDict[part.attrib['k']] = part.attrib['v']
+            if ("lat" in lineDict) & ("lon" in lineDict) & ("addr:postcode" in lineDict):
+                if len(lineDict["addr:postcode"]) == 5:
+                    try:
+                        lineDict = { "postalCode": lineDict["addr:postcode"], "postalTown": lineDict["addr:city"].title(), "lat": lineDict["lat"], "lon": lineDict["lon"] }
+                    except:
+                        lineDict = { "postalCode": lineDict["addr:postcode"], "postalTown": "", "lat": lineDict["lat"], "lon": lineDict["lon"] }
+                    self.upprorList.append(lineDict)
+        return self.upprorList
+
+    def searchUppror(self, postalCode):
+        postalCode = postalCode.replace(" ", "")
+        upprorData = []
+        for place in self.upprorList:
+            if place["postalCode"] == postalCode:
+                upprorData = {
+                    'postalCode': place['postalCode'],
+                    'postalTown': place['postalTown'],
+                    'lat': float(place['lat']),
+                    'lon': float(place['lon']),
+                }
+        return upprorData
+
+    def makeDatabase(self):
+        path = venv.path+"data/geodata.txt"
+        with open(path, "r") as datafile:
+            size = str(sum(1 for line in datafile))
+            datafile.seek(0)
+            i = 0
+            start = datetime.now()
+            for line in datafile:
+                i += 1
+                mv(8,0)
+                print("Building geocoding database ["+str(i)+"/"+size+"] Time elapsed: "+str(datetime.now() - start)[0:7])
+                theLine = line.split("\t")
+                muniCode = theLine[6]
+                if len(muniCode) == 3: # The municipality codes are missing leading zeroes.
+                    muniCode = ("0" + str(muniCode))
+                postalCode = theLine[1].replace(" ", "")
+                lineDict = {
+                    'postalCode': postalCode,
+                    'postalTown': theLine[2],
+                    'county': theLine[3],
+                    'municipality': theLine[5],
+                    'muniCode': muniCode,
+                    'lat': float(theLine[9]),
+                    'lon': float(theLine[10])}
+                upprorData = self.searchUppror(lineDict['postalCode'])
+                if len(upprorData) != 0:
+                    if len(upprorData['postalTown']) > 0:
+                        lineDict['postalTown'] = upprorData['postalTown']
+                    lineDict['lat'] = upprorData['lat']
+                    lineDict['lon'] = upprorData['lon']
+                self.database.append(lineDict)
+        return self.database
+
+class Image:
+    global placeData
+    # This class uses img_term.py by Jonathan Mackenzie.
+    # It converts images into ANSI color codes.
+    # https://github.com/JonnoFTW/img_term
+    def __init__(self, name, width):
+        self.colorBits = "24"
+        self.name = name
+        self.width = str(width)
+        self.result = ""
+        self.convert()
+    def convert(self):
+        # This function tells img_term.py to make a terminal friendly version of an image, in
+        # 8-bit or 24-bit color. I could only get 24-bit to display properly in iTerm2 and not in MacOS Terminal.app, so choose what works.
+        try:
+            self.result = os.system("python3 " + globPath + "misc/" + "img_term.py -img " + globPath\
+            + self.name + " -width " + self.width + " -col "+self.colorBits+" > " + globPath + self.name + ".txt")
+            #name = name[1]
+        except:
+            print(f"[IMG ERROR]")
+        # Since img_term.py puts some screen clearing and positioning ANSI codes in the beginning
+        # and end of the file, and I don't want to change the original script, the bytes in question
+        # are cut off with these lines:
+        with open(globPath + self.name + ".txt", "rb") as f:
+            bytes_read = f.read()
+        cut_bytes = bytes_read[9:-5]
+        with open(globPath + self.name + ".txt", "wb") as f:
+            f.write(cut_bytes) # Here the new version is saved to file.
+        return self.result
+    def display(self, xloc, yloc, cropL, cropR, cropT, cropB):
+        # In and by itself, img_term just clears the screen and puts the image in the top-left corner.
+        # I wanted to be able to put it where I want and I also needed to be able to crop it, so this
+        # function deals with those things.
+        self.xloc = str(xloc)
+        self.yloc = str(yloc)
+        self.cropL = cropL
+        self.cropR = cropR
+        self.cropT = cropT
+        self.cropB = cropB
+        with open(globPath + self.name + ".txt", "r") as f:
+            lines = [line.rstrip() for line in f]
+        for x in range(self.cropT,len(lines)-self.cropB):
+            lines[x] = lines[x].split("▀") # The char that "images" are made of, I use it to count pixels.
+            if self.cropR > 0: # It wouldn't take "[:-0]", so I had to make two versions of the crop stuff.
+                lines[x] = "▀".join(lines[x][self.cropL:-self.cropR]) # One if right side cropping is used,
+            else: # and one if we don't crop at all, or just the left side:
+                lines[x] = "▀".join(lines[x][self.cropL:]) # To position the image, I use "\33[Y;XH":
+            print(f"\33[{x-self.cropT + int(self.yloc) + 1};{int(self.xloc) + 1}H", end="")
+            print(lines[x])
+        print('\33[0m') # Reset ANSI colors
+
+class Draw:
+    def drawFrame(self):
+        global placeData
+        global zoomLevel
+        global menuChoice
+        senBlirAlltSvart() # This just clears the screen, as defined in the styling template at the beginning of the script.
+        print("\33[38;48;5;233m" + "          "*1000) # An ugly way of painting the screen in the color I want it.
+        mv(0,0) # Another styling function, used as a cleaner way to print positional ANSI codes.
+        self.displayCursive(placeData['postalTown'])
+        mapImg.display(xloc=26, yloc=10, cropL=30, cropR=30, cropT=10, cropB=10)
+        coatImg.display(xloc=85, yloc=10, cropL=0, cropR=0, cropT=0, cropB=0)
+        frameImg.display(xloc=0, yloc=10, cropL=0, cropR=0, cropT=0, cropB=0)
+        menuImg.display(xloc=0, yloc=30, cropL=0, cropR=0, cropT=0, cropB=0)
+        d = placeData
+        z = zoomLevel
+        print(f"\33[38;5;184;48;5;233m{bold}") # Make it bold and yellow!
+        mv(12,3)
+        print(f"LAT {d['lat']}")
+        mv(13,3)
+        print(f"LON {d['lon']}")
+        mv(14,3)
+        print(f"ZOOM {z}/22")
+        mv(15,3)
+        print(f"POST# {d['postalCode']}")
+        mv(16,3)
+        print(f"TOWN {d['postalTown']}")
+        mv(17,3)
+        print(f"MUNI {d['municipality']}")
+        mv(18,3)
+        print(f"CNTY {d['county']}")
+        mv(20,3)
+        print(f"MUNICIPALITY:")
+        mv(21,3)
+        print(f"AREA {wiki.area} Km2")
+        mv(22,3)
+        print(f"POPULATION {wiki.population}")
+        mv(23,3)
+        print(f"DENSITY {wiki.popDensity} Ppl/Km2")
+
+    def displayCursive(self, text):
+        # This method shows the name of the municipality in large, friendly letters on the top of the screen. I made the
+        # "font" using the same script, img_term.py, that I use for converting the other graphics. I spent so much time
+        # manually changing small things here and there though, so I wrote a script for automating the conversion process.
+        # It's in the folder "FontMaker", and takes individual letters in png, named after the char they represent, and
+        # and the width in pixels (e.g. "A13.png") and converts them into a font that can be displayed by this function.
+        X = [""]*len(text)
+        wordLine = [""]*10
+        for letter in range(len(text)):
+            value = hex(ord(text[letter]))
+            with open(globPath + "data/" + "font_txt/" + str(value) + ".txt", "r") as f:
+                X[letter] = f.readlines()
+        for line in range(10):
+            for letter in range(len(text)):
+                wordLine[line] += X[letter][line].rstrip()
+        for i in range(len(wordLine)):
+            print(wordLine[i], end='\n')
+        print(len(wordLine[0]))
+        return
+
+class Menu:
+    global zoomLevel
+    global placeData
+    global newLoc
+    def __init__(self):
+        self.menuChoice = ""
+    def getch(self):
+        fd = sys.stdin.fileno()
+        old_settings = termios.tcgetattr(fd)
+        try:
+            tty.setraw(fd)
+            ch = sys.stdin.read(1)
+        finally:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+        return ch
+
+    def hasMoved(self, newLoc):
+        # Always update the map, but the rest only if postcode has changed!
+        global placeData
+        term = {'lat':float(placeData['lat']), 'lon':float(placeData['lon'])}
+        closest = bigData.gibClosest(newLoc)
+        if closest['postalCode'] != placeData['postalCode']:
+            placeData = closest
+            map.update()
+            mv(36,0)
+            wiki.update()
+            mapImg = Image(name="tmp/map.jpg", width=118)
+            coatImg = Image(name="tmp/coat.png", width=32)
+            draw.drawFrame()
+            mv(35,0)
+            print(textwrap.fill(wiki.text, 110), y)
+            menu.menu()
+        else:
+            placeData['lat'] = float(newLoc['lat'])
+            placeData['lon'] = float(newLoc['lon'])
+            map.update()
+            mapImg = Image(name="tmp/map.jpg", width=118)
+            draw.drawFrame()
+            mv(35,0)
+            print("Found nothing new going in this direction...", y)
+        print(f"{y}")
+        self.menu()
+
+    def menu(self):
+        global zoomLevel
+        global placeData
+        global newLoc
+        zoomStep = 1
+        moveStep = 1 / (zoomLevel*2)
+        print(f"{alloff}{bold}")
+        mv(32,3)
+        print(f"{o}G{y}ENERAL")
+        mv(32,14)
+        print(f"{o}P{y}OLITICS")
+        mv(32,25)
+        print(f"{o}D{y}ATING")
+        mv(32,36)
+        print(f"{o}C{y}RIME")
+        mv(32,47)
+        print(f"{o}{y}")
+        mv(32,58)
+        print(f"{o}N{y}/{o}S{y}/{o}W{y}/{o}E")
+        mv(32,69)
+        print(f"{y}ZOOM {o}-{y}/{o}+")
+        mv(32,80)
+        print(f"{o}R{y}ANDOM")
+        mv(32,91)
+        print(f"{o}I{y}NPUT")
+        mv(32,102)
+        print(f"{y}E{o}X{y}IT")
+
+        mv(56,0)
+        print(" ")
+
+            # GENERAL
+        self.menuChoice = self.getch()
+        if self.menuChoice == "G" or self.menuChoice == "g":
+            draw.drawFrame()
+            mv(35,0)
+            wiki.update()
+            print(textwrap.fill(wiki.text, 110))
+            print(f"{y}")
+            self.menu()
+
+            # DATING
+        if self.menuChoice == "D" or self.menuChoice == "d":
+            draw.drawFrame()
+            dating.date()
+            mv(35,0)
+            print(f"{y}")
+            self.menu()
+
+            # CRIME
+        if self.menuChoice == "C" or self.menuChoice == "c":
+            draw.drawFrame()
+            mv(35,0)
+            print(latestCrime.text)
+            print(f"{y}")
+            self.menu()
+
+            # EMPTY SLOT
+        if self.menuChoice == "_" or self.menuChoice == "_":
+            draw.drawFrame()
+            mv(35,0)
+            print(f"{y}")
+            self.menu()
+
+            # POLITICS
+        if self.menuChoice == "P" or self.menuChoice == "p":
+            draw.drawFrame()
+            mv(35,0)
+            print("Fetching election results from statistikdatabasen.scb.se...")
+            mv(35,0)
+            print(politics.getPartyList())
+            print(f"{y}")
+            self.menu()
+
+            # ZOOM +/-
+        if self.menuChoice == "+":
+            if zoomLevel < 22:
+                mv(35,0)
+                print("Enhancing...")
+                zoomLevel += zoomStep
+                map.update()
+                mapImg = Image(name="tmp/map.jpg", width=118)
+                draw.drawFrame()
+            mv(35,0)
+            print(f"{y}")
+            self.menu()
+        if self.menuChoice == "-":
+            if zoomLevel > 0:
+                mv(35,0)
+                print("Widening perspective...")
+                zoomLevel -= zoomStep
+                map.update()
+                mapImg = Image(name="tmp/map.jpg", width=118)
+                draw.drawFrame()
+            mv(35,0)
+            print(f"{y}")
+            self.menu()
+
+            # N/S/W/E
+        if self.menuChoice == "N" or self.menuChoice == "n":
+            draw.drawFrame()
+            print(mv(35,0) + "Going North...")
+            newLoc = {'lat':float(placeData['lat'] + (moveStep/3)), 'lon':float(placeData['lon'])}
+            self.hasMoved(newLoc)
+        if self.menuChoice == "S" or self.menuChoice == "s":
+            draw.drawFrame()
+            print(mv(35,0) + "Going South...")
+            newLoc = {'lat':float(placeData['lat'] - (moveStep/3)), 'lon':float(placeData['lon'])}
+            self.hasMoved(newLoc)
+        if self.menuChoice == "W" or self.menuChoice == "w":
+            draw.drawFrame()
+            print(mv(35,0) + "Going West...")
+            newLoc = {'lat':float(placeData['lat']), 'lon':float(placeData['lon'] - (moveStep/2))}
+            self.hasMoved(newLoc)
+        if self.menuChoice == "E" or self.menuChoice == "e":
+            draw.drawFrame()
+            print(mv(35,0) + "Going East...")
+            newLoc = {'lat':float(placeData['lat']), 'lon':float(placeData['lon'] + (moveStep/2))}
+            self.hasMoved(newLoc)
+
+            # INPUT (SEARCH)
+        if self.menuChoice == "I" or self.menuChoice == "i":
+            draw.drawFrame()
+            mv(35,0)
+            search.type()
+            print(f"{y}")
+            self.menu()
+
+            # RANDOM PLACE
+        if self.menuChoice == "R" or self.menuChoice == "r":
+            zoomLevel = 2
+            draw.drawFrame()
+            print(mv(35,0) + "Fetching random place...")
+            placeData = bigData.gibRandom()
+            map.update()
+            mv(36,0)
+            wiki.update()
+            mapImg = Image(name="tmp/map.jpg", width=118)
+            coatImg = Image(name="tmp/coat.png", width=32)
+            draw.drawFrame()
+            mv(35,0)
+            #wiki.update()
+            print(textwrap.fill(wiki.text, 110), y)
+            menu.menu()
+
+            # EXIT
+        if self.menuChoice == "X" or self.menuChoice == "x":
+            senBlirAlltSvart()
+            mv(35,0)
+            print(f"{y}Quitting application...", end="\33[0m\n\n")
+            sys.exit()
+        else:
+            mv(57,0)
+            self.menu()
+
+class GeneralApi:
+    # The only thing this class does is to take a url and desired file name, fetch the Info,
+    # and save it as byte data to a file if a filename is given. If not, it returns that data
+    # to the class that requested it.
+    def __init__(self):
+        pass
+    def getStuff(self, url, fileName):
+        self.request = requests.Session()
+        self.data = self.request.get(url)
+        if fileName != "":
+            with open(globPath + fileName, "wb") as self.f:
+                self.f.write(self.data.content)
+        else:
+            return self.data.content
+
+class Maps(GeneralApi):
+    global zoomLevel
+    global placeData
+    def __init__(self, width, height, key, fileName):
+        self.width = width
+        self.height = height
+        self.mapBoxApiKey = key
+        self.mapFileName = fileName
+        self.update()
+    def update(self):
+        self.urlList = ["https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/url-https%3A%2F%2Fqr.ax%2Fm537(", str(placeData['lon']), ",",
+                        str(placeData['lat']), ")/", str(placeData['lon']),
+                        ",", str(placeData['lat']), ",", str(zoomLevel), "/", str(self.width), "x", str(self.height),
+                        "?access_token=", self.mapBoxApiKey, "&logo=false"]
+        url = "".join(self.urlList)
+        self.getStuff(url, self.mapFileName)
+
+class Crimes(GeneralApi):
+    # This class takes the current coordinates to get the latest police report from a 5km radius.
+    # The response is html code which was annoying at first (I didn't want to drag yet another module into this),
+    # but then I realized I could use the tags for my own formatting! I ended up showing everything pretty much
+    # the same, but the possibility is there :)
+    # https://brottsplatskartan.se/api/eventsNearby?lat=59.32&lng=18.06
+    def __init__(self):
+        self.urlList = ["https://brottsplatskartan.se/api/eventsNearby?lat=", str(placeData['lat']), "&lng=", str(placeData['lon'])]
+        self.url = "".join(self.urlList)
+        self.fileName = ""
+        self.crimeJSON = self.getStuff(self.url, self.fileName)
+        json_response = json.loads(self.crimeJSON)
+        try:
+            self.desc = "\33[38;5;184;48;5;233m" + json_response["data"][0]["description"]
+            self.cont = json_response["data"][0]["content"]
+            self.cont = self.cont.replace("<br>", "\n")
+            self.cont = self.cont.replace("<br />", "\n")
+            self.cont = self.cont.replace("<p>", "")
+            self.cont = self.cont.replace("</p>", "")
+            self.cont = self.cont.replace("<strong>", "\33[33m")
+            self.cont = self.cont.replace("</strong>", "\33[38;5;184;48;5;233m")
+            self.time = "\33[33m" + json_response["data"][0]["pubdate_iso8601"][:10] + " " + \
+                        json_response["data"][0]["pubdate_iso8601"][11:16] + "\33[38;5;184;48;5;233m"
+        except:
+            self.desc = "The police in " + placeData['municipality'] + " haven't reported anything lately!"
+            self.cont = ""
+            self.time = "N/A"
+        self.text = "\33[38;5;184;48;5;233mLatest police report from the area: " + self.time + "\n" \
+                    + textwrap.fill(self.desc, 110) + "\n" + textwrap.fill(self.cont, 110)
+
+class Wikipedia(GeneralApi):
+    def __init__(self):
+        self.update()
+    def update(self):
+        print("Fetching data from Wikipedia...")
+        mv(35,0)
+        # So far, I've found only one city pretentious enough to internationalize the title of their Wikipedia
+        # page, causing all API calls to English Wikipedia using the Swedish name to return garbage. While this
+        # might seem entirely appropriate, it is the second largest city in the country and excluding it from
+        # this application might cause some fish-smelling dude named Glenn to choke on his herring just as he's
+        # reaching the punchline of some hilarious dad-joke. We wouldn't want that to happen, so the next line
+        # is dedicated to you, Glenn.
+        municipality = "Gothenburg" if placeData['municipality'] == "Göteborg" else placeData['municipality']
+
+        url = "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&titles="\
+            + municipality + "_Municipality&exchars=1000&exintro=1&explaintext=1&exsectionformat=plain"
+        fileName = ""
+        wikiText = self.getStuff(url, fileName)
+        wikiTextDict = json.loads(wikiText)
+        with ease: self.text = list(wikiTextDict["query"]["pages"].values())[0]["extract"]
+        if ease.ex: self.text = "N/A"
+        wikiEntityUrl = "https://en.wikipedia.org/w/api.php?action=query&prop=pageprops&titles="\
+                            + municipality + "_Municipality&format=json"
+        wikiEntityJson = self.getStuff(wikiEntityUrl, fileName)
+        wikiEntityDict = json.loads(wikiEntityJson)
+        with ease:
+            wikiEntity = list(wikiEntityDict["query"]["pages"].values())[0]["pageprops"]["wikibase_item"]
+            wikiDataUrl = "https://www.wikidata.org/wiki/Special:EntityData/" + wikiEntity + ".json"
+            wikiDataJson = self.getStuff(wikiDataUrl, fileName)
+            wikiDataDict = json.loads(wikiDataJson)
+        with ease:
+            population = wikiDataDict["entities"][wikiEntity]["claims"]["P1082"][-1]["mainsnak"]["datavalue"]["value"]["amount"]
+            self.population = round(float(population[1:]))
+        if ease.ex: self.population = "N/A"
+        with ease:
+            area = wikiDataDict["entities"][wikiEntity]["claims"]["P2046"][0]["mainsnak"]["datavalue"]["value"]["amount"]
+            self.area = round(float(area[1:]))
+        if ease.ex: self.area = "N/A"
+        with ease: self.popDensity = round(self.population / self.area)
+        if ease.ex: self.popDensity = "N/A"
+        with ease:
+            coatImgName = wikiDataDict["entities"][wikiEntity]["claims"]["P94"][0]["mainsnak"]["datavalue"]["value"]
+            coatImgGetUrlPropUrl = "https://en.wikipedia.org/w/api.php?action=query&titles=Image:"\
+                                    + coatImgName + "&prop=imageinfo&iiprop=url&format=json"
+            coatImgUrlPropJson = self.getStuff(coatImgGetUrlPropUrl, fileName)
+            coatImgUrlPropDict = json.loads(coatImgUrlPropJson)
+            coatImgSvgUrl = list(coatImgUrlPropDict["query"]["pages"].values())[0]["imageinfo"][0]["url"]
+            coatImgUrl = coatImgSvgUrl.replace("commons", "commons/thumb") + "/124px-" + coatImgName + ".png"
+        if ease.ex: coatImgUrl = "https://qr.ax/m537"
+        self.getStuff(coatImgUrl, "tmp/coat.png")
+
+class Politics:
+    def __init__(self, place):
+        self.text = self.getPartyList()
+    def getPartyList(self):
+        payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07+BaraEjAggr","values":[placeData['muniCode']]}},\
+                    {"code":"ContentsCode","selection":{"filter":"item","values":["ME0104B2"]}},{"code":"Tid",\
+                    "selection":{"filter": "item","values":["2018"]}}],"response":{"format":"json"}}
+        resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=json.dumps(payload))
+        # The response data is preceded with a BOM signature, so it can't be used as a dict directly, we have to shave it off first.
+        data = resp.text.encode().decode("utf-8-sig")
+        try:
+            data = eval(data)
+            parties = {}
+            parties["Moderaterna"] = float(data["data"][0]["values"][0])
+            parties["Centerpartiet"] = float(data["data"][1]["values"][0])
+            parties["Liberalerna"] = float(data["data"][2]["values"][0])
+            parties["Kristdemokraterna"] = float(data["data"][3]["values"][0])
+            parties["Miljöpartiet"] = float(data["data"][4]["values"][0])
+            parties["Socialdemokraterna"] = float(data["data"][5]["values"][0])
+            parties["Vänsterpartiet"] = float(data["data"][6]["values"][0])
+            parties["Sverigedemokraterna"] = float(data["data"][7]["values"][0])
+            parties["Övriga"] = float(data["data"][8]["values"][0])
+            colors = {}
+            colors["Moderaterna"] = fBlu
+            colors["Centerpartiet"] = fGrn
+            colors["Liberalerna"] = fBlu
+            colors["Kristdemokraterna"] = fBlu
+            colors["Miljöpartiet"] = fGrn
+            colors["Socialdemokraterna"] = fRed
+            colors["Vänsterpartiet"] = fRed
+            colors["Sverigedemokraterna"] = fYel
+            colors["Övriga"] = fWht
+            descr = {}
+            descr["Moderaterna"] = "\33[38;5;184;48;5;233m  Right-wing conservatives. Leaders in murky oil biz. Peddled away our healthcare system to friends for peanuts."
+            descr["Centerpartiet"] = "\33[38;5;184;48;5;233m  Centre-right liberals/farmers. Relevant outside of the capital city walls, I suppose. Fierce redheaded leader."
+            descr["Liberalerna"] = "\33[38;5;184;48;5;233m  Conservatives/Neo-liberals. Formerly known as the 'People's Party', now rocking a cock logo. Good for them!"
+            descr["Kristdemokraterna"] = "\33[38;5;184;48;5;233m  Christian conservatives. Because Jesus was such a capitalist I guess? I wonder what went down in that temple!"
+            descr["Miljöpartiet"] = "\33[38;5;184;48;5;233m  Hard to place on a scale. Used to be more left-leaning and friends with VP, now environment always numbah 1."
+            descr["Socialdemokraterna"] = "\33[38;5;184;48;5;233m  Centre-left. Traditionally leftists/SocDems, but their coats are really catching wind these recent years."
+            descr["Vänsterpartiet"] = "\33[38;5;184;48;5;233m  The only leftist party still in the game to some degree. They never gain much power, but keep their stance."
+            descr["Sverigedemokraterna"] = "\33[38;5;184;48;5;233m  Likes to dress up as Hitler, but cries about bullying when no-one wants to play Goebbels. Watch out for iron bars!"
+            descr["Övriga"] = "\33[38;5;184;48;5;233m  The, as one may call them, rest."
+            name = [None] * 9
+            votes = [None] * 9
+            color = [None] * 9
+            descrp = [None] * 9
+            i = 0
+            for key, value in sorted(parties.items(), key = itemgetter(1), reverse = True):
+                name[i] = key
+                votes[i] = value
+                color[i] = colors[key]
+                descrp[i] = descr[key]
+                i = i + 1
+            politicsStr = "\33[38;5;184;48;5;233m"
+            politicsStr += "2018 Election Results for the " + placeData['municipality'] + " Municipal Assembly:                    \n"
+            for x in range(0,9):
+                politicsStr += "\n" + color[x] + name[x] + ": " + ForangeBdarkgray + str(votes[x]) + "%"+"\n" + descrp[x]
+            politicsStr += alloff + y
+        except:
+            draw.drawFrame()
+            mv(36,0)
+            politicsStr = ForangeBdarkgray + "Something went wrong while fetching data from statistikdatabasen.scb.se.\n\n"+alloff
+        return politicsStr
+
+class Dating:
+    def __init__(self):
+        pass
+
+    def date(self):
+        global i
+        global ages
+        gender = ""
+        mv(35,0)
+        print(f"\33[38;5;184;48;5;233mTo give you a fair picture of your dating chances in {placeData['municipality']}, " +
+              f"you are requested to answer a few questions:\n\n" +
+              f"Do you want to date a {o}M{y}an, " +
+              f"{o}W{y}oman or " +
+              f"{o}E{y}ither?")
+        genderAnsw = menu.getch()
+        if genderAnsw.lower() == "m": gender = ["1"]
+        elif genderAnsw.lower() == "w": gender = ["2"]
+        elif genderAnsw.lower() == "e": gender = ["1", "2"]
+        else: gender = ["1", "2"]
+        draw.drawFrame()
+        mv(35,0)
+        print(f"What ages are you looking for? ({ForangeBdarkgray}Y{FyellowBdarkgray}es or {ForangeBdarkgray}N{FyellowBdarkgray}o)\n")
+        agesQuery = []
+        ages = ["15-19","20-24","25-29","30-34","35-39","40-44","45-49","50-54","55-59","60-64","65-69",\
+                "70-74","75-79","80-84","85-89","90-94","95-99","100+"]
+        for item in range(len(ages)):
+            print(ages[item])
+        for i in range(1,19):
+            mv(i+36,7)
+            print("<--", end="")
+            sys.stdout.flush()
+            rightAgeOrNot = menu.getch()
+            if rightAgeOrNot.lower() == "y":
+                mv(i+36,7)
+                print("\33[32m<--", end="\33[0m")
+                agesQuery.append(ages[i-1])
+            else:
+                mv(i+36,7)
+                print("\33[31m<--", end="\33[0m")
+        payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07","values":[placeData['muniCode']]}},\
+                {"code":"Civilstand","selection":{"filter":"item","values":["OG","G","SK","ÄNKL"]}},{"code":"Alder",\
+                "selection":{"filter":"agg:Ålder5år","values":agesQuery}},{"code":"Kon","selection":{"filter":"item",\
+                "values":gender}},{"code":"ContentsCode","selection":{"filter":"item","values":["BE0101N1"]}},\
+                {"code":"Tid","selection":{"filter":"item","values":["2017"]}}],"response":{"format":"json"}}
+        resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/BE/BE0101/BE0101A/BefolkningNy",data=json.dumps(payload))
+        # The response data is preceded with a BOM signature, so it can't be used as a dict directly. We get rid of it by encoding it
+        # and then decoding it again:
+        data = resp.text.encode().decode("utf-8-sig")
+        try:
+            data = eval(data)
+            draw.drawFrame()
+            mv(35,0)
+            agesTot = len(agesQuery)
+            agesTot *= len(gender)
+            single = 0
+            married = 0
+            divorced = 0
+            widow = 0
+            theBar = ""
+            for i in range(agesTot):
+                single += int(data["data"][i]["values"][0])
+            for i in range(agesTot, agesTot*2):
+                married += int(data["data"][i]["values"][0])
+            for i in range(agesTot*2, agesTot*3):
+                divorced += int(data["data"][i]["values"][0])
+            for i in range(agesTot*3, agesTot*4):
+                widow += int(data["data"][i]["values"][0])
+            percentSingle = ((single+divorced+widow)/(married+single+divorced+widow))*100
+            print(f"Number of singles in {placeData['municipality']} out of the {single+married+divorced+widow} people matching your target group:")
+            mv(55,0)
+            for i in range(1,101):
+                mv(55,0)
+                if i <= percentSingle:
+                    currPercent = i
+                    time.sleep(0.02 + currPercent/1200)
+                    theBar = theBar + fRed + "\u2665"
+                else:
+                    theBar = theBar + fYel + " "
+                loveBar = y + bold + "[" + nobold + theBar + (" " * (100-i)) + y + bold + "]"
+                mv(37,0)
+                print(f"{bold}{y}{currPercent:02d}% {nobold}{loveBar}{bold}")
+            mv(39,0)
+            print(f"{bold}{y}Single: {nobold}{fRed}{str(single)}\n")
+            print(f"{bold}{y}Married: {nobold}{fRed}{str(married)}\n")
+            print(f"{bold}{y}Divorced: {nobold}{fRed}{str(divorced)}\n")
+            print(f"{bold}{y}Widows/Widowers: {nobold}{fRed}{str(widow)}\n")
+            print(alloff)
+        except:
+            draw.drawFrame()
+            mv(36,0)
+            print(f"{ForangeBdarkgray}Something went wrong fetching data from statistikdatabasen.scb.se\n\n{alloff}")
+
+class Search:
+    def __init__(self, place):
+        pass
+    def type(self):
+        mv(35,0)
+        print(f"\33[38;5;184;48;5;233mDo you want to search for {o}T{y}own (Postort), {o}M{y}unicipality (Kommun), {o}C{y}ounty (Län), {o}P{y}ostcode (Postnummer) or {o}L{y}ong+Lat?")
+        searchType = menu.getch()
+        if searchType.lower() == "t": self.sTown()
+        elif searchType.lower() == "m": self.sMuni()
+        elif searchType.lower() == "c": self.sCnty()
+        elif searchType.lower() == "p": self.sPost()
+        elif searchType.lower() == "l": self.sLoLa()
+        else: print("Cancelled.")
+
+    def sPost(self):
+        global placeData
+        draw.drawFrame()
+        mv(35,0)
+        term = input("\33[38;5;184;48;5;233mPostnummer/Post code: ")
+        print("Searching...")
+        term = term.rstrip()
+        newPlaceData = bigData.searchPostCode(term)
+        if newPlaceData:
+            placeData = newPlaceData
+            zoomLevel = 2
+            map.update()
+            mv(35,0)
+            wiki.update()
+            mapImg = Image(name="tmp/map.jpg", width=118)
+            coatImg = Image(name="tmp/coat.png", width=32)
+            draw.drawFrame()
+            mv(35,0)
+            print(textwrap.fill(wiki.text, 110), y)
+            menu.menu()
+        else:
+            print("Found nothing.")
+
+    def sTown(self):
+        global placeData
+        draw.drawFrame()
+        mv(35,0)
+        term = input("\33[38;5;184;48;5;233mPostort/Town: ")
+        print("Searching...")
+        term = term.rstrip()
+        newPlaceData = bigData.searchTown(term)
+        if newPlaceData:
+            placeData = newPlaceData
+            zoomLevel = 2
+            map.update()
+            mv(35,0)
+            wiki.update()
+            mapImg = Image(name="tmp/map.jpg", width=118)
+            coatImg = Image(name="tmp/coat.png", width=32)
+            draw.drawFrame()
+            mv(35,0)
+            print(textwrap.fill(wiki.text, 110), y)
+            menu.menu()
+        else:
+            print("Found nothing.")
+
+    def sMuni(self):
+        global placeData
+        draw.drawFrame()
+        mv(35,0)
+        term = input("\33[38;5;184;48;5;233mKommun/Municipality: ")
+        print("Searching...")
+        term = term.rstrip()
+        newPlaceData = bigData.searchMuni(term)
+        if newPlaceData:
+            placeData = newPlaceData
+            zoomLevel = 2
+            map.update()
+            mv(35,0)
+            wiki.update()
+            mapImg = Image(name="tmp/map.jpg", width=118)
+            coatImg = Image(name="tmp/coat.png", width=32)
+            draw.drawFrame()
+            mv(35,0)
+            print(textwrap.fill(wiki.text, 110), y)
+            menu.menu()
+        else:
+            print("Found nothing.")
+
+    def sCnty(self):
+        global placeData
+        draw.drawFrame()
+        mv(35,0)
+        term = input("\33[38;5;184;48;5;233mLän/County: ")
+        print("Searching...")
+        term = term.rstrip()
+        newPlaceData = bigData.searchMuni(term)
+        if newPlaceData:
+            placeData = newPlaceData
+            zoomLevel = 2
+            map.update()
+            mv(35,0)
+            wiki.update()
+            mapImg = Image(name="tmp/map.jpg", width=118)
+            coatImg = Image(name="tmp/coat.png", width=32)
+            draw.drawFrame()
+            mv(35,0)
+            print(textwrap.fill(wiki.text, 110), y)
+            menu.menu()
+        else:
+            print("Found nothing.")
+
+    def sLoLa(self):
+        global placeData
+        draw.drawFrame()
+        mv(35,0)
+        lat = input("\33[38;5;184;48;5;233mLatitude: ")
+        lat = lat.rstrip()
+        lon = input("\33[38;5;184;48;5;233mLongitude: ")
+        lon = lon.rstrip()
+        print("Searching...")
+        term = {'lat':float(lat), 'lon':float(lon)}
+        newPlaceData = bigData.gibClosest(term)
+        if newPlaceData:
+            placeData = newPlaceData
+            zoomLevel = 2
+            map.update()
+            mv(35,0)
+            wiki.update()
+            mapImg = Image(name="tmp/map.jpg", width=118)
+            coatImg = Image(name="tmp/coat.png", width=32)
+            draw.drawFrame()
+            mv(35,0)
+            print(textwrap.fill(wiki.text, 110), y)
+            menu.menu()
+        else:
+            print("Found nothing.")
+
+venv = VirtualEnvironment()
+print(venv.install_dependencies())
+
+from datetime import datetime
+from operator import itemgetter
+from math import cos, asin, sqrt
+import xml.etree.ElementTree as ET
+import os
+import sys
+import requests
+import json
+import re
+import textwrap
+import time
+import random
+import pickle
+import subprocess
+import tty, termios
+
+zoomLevel = 2
+ease = ContextManager()
+bigData = GibData()
+placeData = bigData.gibRandom()
+draw = Draw()
+wiki = Wikipedia()
+map = Maps(300, 200, mapBoxApiKey, "tmp/map.jpg")
+
+mapImg = Image(name="tmp/map.jpg", width=118)
+coatImg = Image(name="tmp/coat.png", width=32)
+frameImg = Image(name="data/frame.png", width=25)
+menuImg = Image(name="data/meny.png", width=117)
+
+latestCrime = Crimes()
+dating = Dating()
+politics = Politics(placeData)
+search = Search(placeData)
+menu = Menu()
+draw.drawFrame()
+mv(35,0)
+print(textwrap.fill(wiki.text, 110), y)
+menu.menu()
