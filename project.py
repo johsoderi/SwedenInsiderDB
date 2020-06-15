@@ -10,7 +10,7 @@
 # Declare as XTerm-256color. Display ANSI colors.
 
 #----/ API KEYS /-----------------------------------------------------------------------------------------------#
-mapBoxApiKey = "YOUR-MAPBOX-API-KEY-GOES-HERE"
+mapBoxApiKey = "pk.eyJ1Ijoiam9oc29kZXJpIiwiYSI6ImNrYXBnZ3VkazAzdXMycXQ1d2NjbTdyZ2QifQ.y1Vwj5eHXKHrtfPx53ctdw"
 #---------------------------------------------------------------------------------------------------------------#
 
 #####| BEGIN STYLING CODE |##################################################################
