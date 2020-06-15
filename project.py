@@ -78,9 +78,17 @@ class ContextManager:
     class you can simply add "with ease:" before any line you suspect to misbehave.
     You can choose to print all exceptions to the terminal, or to append them to a
     log file. An instance of this class can be called with "dangerLevel"
-    (1: Critical, 2: Trivial) and a "contextComment". See examples below.
+    (1: Critical, 2: Trivial) and a "contextComment".
     The "self.debugLevel" setting takes a value between 0-2:
-    0: Debug off, 1: Critical exceptions, 2: All exceptions '''
+    0: Debug off, 1: Critical exceptions, 2: All exceptions
+    Examples:
+    1:  with ease: x = 1 / 0
+        if ease.ex:
+            print("Gasp! How could this possibly go wrong!?")
+    2:  with ease(1,"If this function ever breaks, call the president asap!"):
+            NuclearTimeMachineCodeGenerator = 423542062354 ** "A 1989 Ford Fiesta"
+    3:  with ease(2,"I know about the f*****g exception, capeesh? /Tony"):
+            something = fuggedaboutit'''
     from sys import stdout
     import os.path
     from textwrap import dedent
@@ -522,7 +530,7 @@ class Menu:
         mv(56,0)
         print(" ")
 
-            # GENERAL
+        # GENERAL
         self.menuChoice = self.getch()
         if self.menuChoice == "G" or self.menuChoice == "g":
             draw.drawFrame()
@@ -532,7 +540,7 @@ class Menu:
             print(f"{y}")
             self.menu()
 
-            # DATING
+        # DATING
         if self.menuChoice == "D" or self.menuChoice == "d":
             draw.drawFrame()
             dating.date()
@@ -540,7 +548,7 @@ class Menu:
             print(f"{y}")
             self.menu()
 
-            # CRIME
+        # CRIME
         if self.menuChoice == "C" or self.menuChoice == "c":
             draw.drawFrame()
             mv(35,0)
@@ -548,14 +556,14 @@ class Menu:
             print(f"{y}")
             self.menu()
 
-            # EMPTY SLOT
+        # EMPTY SLOT
         if self.menuChoice == "_" or self.menuChoice == "_":
             draw.drawFrame()
             mv(35,0)
             print(f"{y}")
             self.menu()
 
-            # POLITICS
+        # POLITICS
         if self.menuChoice == "P" or self.menuChoice == "p":
             draw.drawFrame()
             mv(35,0)
@@ -565,7 +573,7 @@ class Menu:
             print(f"{y}")
             self.menu()
 
-            # ZOOM +/-
+        # ZOOM +/-
         if self.menuChoice == "+":
             if zoomLevel < 22:
                 mv(35,0)
@@ -589,7 +597,7 @@ class Menu:
             print(f"{y}")
             self.menu()
 
-            # N/S/W/E
+        # N/S/W/E
         if self.menuChoice == "N" or self.menuChoice == "n":
             draw.drawFrame()
             print(mv(35,0) + "Going North...")
@@ -611,7 +619,7 @@ class Menu:
             newLoc = {'lat':float(placeData['lat']), 'lon':float(placeData['lon'] + (moveStep/2))}
             self.hasMoved(newLoc)
 
-            # INPUT (SEARCH)
+        # INPUT (SEARCH)
         if self.menuChoice == "I" or self.menuChoice == "i":
             draw.drawFrame()
             mv(35,0)
@@ -619,7 +627,7 @@ class Menu:
             print(f"{y}")
             self.menu()
 
-            # RANDOM PLACE
+        # RANDOM PLACE
         if self.menuChoice == "R" or self.menuChoice == "r":
             zoomLevel = 2
             draw.drawFrame()
@@ -632,11 +640,10 @@ class Menu:
             coatImg = Image(name="tmp/coat.png", width=32)
             draw.drawFrame()
             mv(35,0)
-            #wiki.update()
             print(textwrap.fill(wiki.text, 110), y)
             menu.menu()
 
-            # EXIT
+        # EXIT
         if self.menuChoice == "X" or self.menuChoice == "x":
             senBlirAlltSvart()
             mv(35,0)
