@@ -4,9 +4,12 @@ This is a project I started to work on during the Python beginner course "Progra
 The intention was to provide an information platform for people inclined to relocate inside of Sweden, and for foreigners who plan to move here.
 It aims to collect information about a place from different sources and present them in a neat way, giving the user an overview of a place they might be interested in.
 
-To be completely honest though, it's probably best suited in an 80's action movie in which the bad guys hack into the Police database. It might also be somewhat inspired by the Hitchhiker's Guide to the Galaxy... Anyway, you can see it in action below:
+To be completely honest though, it's probably best suited as a prop in an 80's action movie, when the bad guys hack into the Police database. It might also be somewhat inspired by the Hitchhiker's Guide to the Galaxy... Anyway, you can see it in action below.
 
-![](/misc/sthlm.gif)
+
+<b>First run:</b>![](/misc/firstRun.mp4)
+
+<b>Just browsing:</b>![](/misc/browsing.mp4)
 
 ## Prerequisites
 
@@ -32,16 +35,16 @@ $ chmod u+x run.sh
 $ ./run.sh
 ```
 
-This will create the dir /tmp/VirtEnv/ inside the dir from which the shell script is executed, activate the environment and then run the main script, 'project.py', which installs the necessary modules from 'requirements.txt' inside the venv, then uses data from geodata.txt combined with current info from postnummeruppror.nu to build a geolocation "database".
+This will create the dir /tmp/VirtEnv/ inside the dir from which the shell script is executed, activate the environment and then run the main script, 'project.py', which installs the necessary modules from 'requirements.txt' inside the venv, then uses data from geodata.txt combined with current info from postnummeruppror.nu to build a geolocation "database" (a pickled dictionary, really).
 
-When all things are in place, the script will pick some random place, call the API's and present you with some basic stats of a random municipality in Sweden along with a crude map and the municipality's coat of arms.
+When all things are in place, the script will pick some random place, call the API's and present you with some basic stats on a random municipality in Sweden along with a crude map and the municipality's coat of arms.
 You will also see a menu with the following options:
 * #### [G]eneral
 An extract of the municipality's Wikipedia entry. (Data source: https://sv.wikipedia.org/w/api.php)
 * #### [P]olitics
-An overview of the results from the latest municipal council elections. The 8 largest parties (on a national level) are color-coded, the rest are shown in white. Red=the left/social democrats, Green=treehuggers/farmers, Blue=conservatives/neo-liberals, Yellow=Stay away (their words, not mine!). (Data source: http://api.scb.se)
+An overview of the results from the latest Municipal Assembly elections. The 8 largest parties on the national level are color-coded, the rest are shown in white. Red=the left/social democrats, Green=treehuggers/farmers, Blue=conservatives/neo-liberals, Yellow=Stay away (their words, not mine!). (Data source: http://api.scb.se)
 * #### [D]ating
-Let's you input the sex(es) and age ranges of your potential partners, and bluntly lays out your statistical chance of success in the municipality. Protip if you're into women over 95: In Älvkarleby, 7.1% are divorced and the rest of them are widows! (Data source: http://api.scb.se)
+Let's you input the preferred sex(es) and age spans of potential partners, and bluntly lays out your statistical chance of success (well, kinda) in the municipality. Protip if you're into women over 95: In Älvkarleby, 7.1% are divorced and the rest of them are widows! (Data source: http://api.scb.se)
 * #### [C]rime
 Prints the latest public police report from the area. (Data source: https://brottsplatskartan.se/api)
 * #### [N/S/W/E]
@@ -59,13 +62,14 @@ Quits the application.
 
 * [img_term](https://github.com/JonnoFTW/img_term) - Jonathan Mackenzie's 'img-term.py' converts the images to ANSI color codes. Thanks for sharing it, those ANSI graphics are just so incredibly satisfying :)
 #### For a complete list of dependencies, please see /misc/requirements.txt.
+
 ### API:s
 * [Brottsplatskartan](https://brottsplatskartan.se/) - Offers a free API for police reports.
-* [MapBox: Static Images API](https://docs.mapbox.com/help/glossary/static-images-api/) - Spits out a picture of a map.
-* [Wikipedia](https://en.wikipedia.org/) - Gives us an extract of Municipality Wikipedia pages, coats of arms, area and population data.
-* [SCB: Statistikdatabasen](http://www.statistikdatabasen.scb.se/) - A true goldmine of Swedish statistics!
-* [Postnummeruppror: Insamling](https://insamling.postnummeruppror.nu/nightly/samples-with-coordinates.osm.xml) - User submitted geo-data, because postal codes are not public information for some strange reason.
+* [MapBox: Static Images API](https://docs.mapbox.com/help/glossary/static-images-api/) - Spits out an image of a map (50.000 free requests per month!).
+* [Wikipedia](https://en.wikipedia.org/) - Gives us an extract of municipality Wikipedia pages, coats of arms, area and population data.
+* [SCB: Statistikdatabasen](http://www.statistikdatabasen.scb.se/) - A true goldmine of Swedish statistics! Used in the Dating and Politics sections.
+* [Postnummeruppror: Insamling](https://insamling.postnummeruppror.nu/nightly/samples-with-coordinates.osm.xml) - User submitted geo-data, because postal codes are not public information (for some strange reason).
 
 ## Author
 
-**johsoderi** - Former DevOps Engineer student at Nackademin in Stockholm
+**johsoderi** - Graduated in 2020 from the DevOps Engineer program at Nackademin in Stockholm
