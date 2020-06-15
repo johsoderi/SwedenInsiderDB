@@ -11,6 +11,7 @@
 
 #----/ API KEYS /-----------------------------------------------------------------------------------------------#
 mapBoxApiKey = "pk.eyJ1Ijoiam9oc29kZXJpIiwiYSI6ImNrYXBnZ3VkazAzdXMycXQ1d2NjbTdyZ2QifQ.y1Vwj5eHXKHrtfPx53ctdw"
+# The above API key is just an example, but you can get one for free over at mapbox.com!
 #---------------------------------------------------------------------------------------------------------------#
 
 #####| BEGIN STYLING CODE |##################################################################
