@@ -189,7 +189,7 @@ class GibData:
             geoModDateStr = subprocess.check_output("stat -t %c " + geoPath + " 2>/dev/null | cut -f4 -d'\"'", shell=True).decode().rstrip()
             geoModDate = datetime.strptime(geoModDateStr, '%c')
             geoFileAge = (datetime.now() - geoModDate).days
-            if geoFileAge > 0:
+            if geoFileAge > 7:
                 print("Geocoding data is " + str(geoFileAge) + " day(s) old. Starting download...")
                 dlGeo = True
         except:
