@@ -6,7 +6,9 @@ This is a project I started to work on during the Python beginner course "Progra
 The intention was to provide an information platform for people inclined to relocate inside of Sweden, and for foreigners who plan to move here.
 It aims to collect information about a place from different sources and present them in a neat way, giving the user an overview of a place they might be interested in.
 
-To be completely honest though, it's probably best suited as a prop in an 80's action movie, when the bad guys hack into the Police database. It might also be somewhat inspired by the Hitchhiker's Guide to the Galaxy... Anyway, you can see it in action below.
+To be completely honest though, it's probably best suited as a prop in an 80's action movie, when someone needs to hack into a Police intel database.
+
+It might also be somewhat inspired by the Hitchhiker's Guide to the Galaxy... Anyway, you can see it in action below.
 
 
 <b>First run (building db etc, not super exciting):</b>![](/misc/firstRun.mp4)
