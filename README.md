@@ -9,9 +9,9 @@ It aims to collect information about a place from different sources and present 
 To be completely honest though, it's probably best suited as a prop in an 80's action movie, when the bad guys hack into the Police database. It might also be somewhat inspired by the Hitchhiker's Guide to the Galaxy... Anyway, you can see it in action below.
 
 
-<b>First run (not super exciting):</b>![](/misc/firstRun.mp4)
+<b>First run (building db etc, not super exciting):</b>![](/misc/firstRun.mp4)
 
-<b>Just browsing:</b>![](/misc/browsing.mp4)
+<b>Just browsing around:</b>![](/misc/browsing.mp4)
 
 ## Prerequisites
 
