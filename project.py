@@ -11,6 +11,7 @@
 
 #----/ API KEYS /-----------------------------------------------------------------------------------------------#
 #mapBoxApiKey = "pk.eyJ1Ijoiam9oc29kZXJpIiwiYSI6ImNrYXBnZ3VkazAzdXMycXQ1d2NjbTdyZ2QifQ.y1Vwj5eHXKHrtfPx53ctdw"
+mapBoxApiKey = "pk.eyJ1Ijoiam9oc29kZXJpIiwiYSI6ImNrYmgwcmZzYTAwdW8ycm81d2Q1cGlmYXAifQ.6H_UkRAsNaoV2W6Sr2tFSw"
 # The above API key is just an example and won't work, but you can get one for free over at api.mapbox.com!
 #---------------------------------------------------------------------------------------------------------------#
 
