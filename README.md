@@ -10,6 +10,7 @@ To be completely honest though, it's probably best suited as a prop in an 80's a
 
 
 <b>First run (not super exciting):</b>![](/misc/firstRun.mp4)
+
 <b>Just browsing:</b>![](/misc/browsing.mp4)
 
 ## Prerequisites
