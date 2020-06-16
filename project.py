@@ -89,10 +89,7 @@ class ContextManager:
     2:  with ease(1,"If this function ever breaks, call the president asap!"):
             NuclearTimeMachineCodeGenerator = 423542062354 ** "A 1989 Ford Fiesta"
     3:  with ease(2,"I know about the f*****g exception, capeesh? /Tony"):
-            something = fuggedaboutit'''
-    from sys import stdout
-    import os.path
-    from textwrap import dedent
+            something = fuggedaboutit '''
     def __init__(self, dLev=1, comm="N/A"):
         self.debugLevel = 2
         #self.log = "/path/to/log"
@@ -323,12 +320,11 @@ class Image:
     def convert(self):
         # This function tells img_term.py to make a terminal friendly version of an image, in
         # 8-bit or 24-bit color. I could only get 24-bit to display properly in iTerm2 and not in MacOS Terminal.app, so choose what works.
-        try:
+        with ease(2, "Error converting image. Invalid API key perhaps?"):
             self.result = os.system("python3 " + globPath + "misc/" + "img_term.py -img " + globPath\
-            + self.name + " -width " + self.width + " -col "+self.colorBits+" > " + globPath + self.name + ".txt")
-            #name = name[1]
-        except:
-            print(f"[IMG ERROR]")
+            + self.name + " -width " + self.width + " -col "+self.colorBits+" > " + globPath + self.name + ".txt 2>/dev/null")
+            if int(self.result) > 0: raise Exception("img_term.py exit code: " + str(self.result))
+            # I know, I know. But we don't get any error specifics from the script, and I want to keep it as-is for easy updates.
         # Since img_term.py puts some screen clearing and positioning ANSI codes in the beginning
         # and end of the file, and I don't want to change the original script, the bytes in question
         # are cut off with these lines:
@@ -358,7 +354,7 @@ class Image:
                 lines[x] = "▀".join(lines[x][self.cropL:]) # To position the image, I use "\33[Y;XH":
             print(f"\33[{x-self.cropT + int(self.yloc) + 1};{int(self.xloc) + 1}H", end="")
             print(lines[x])
-        print('\33[0m') # Reset ANSI colors
+        print('\33[0m')
 
 class Draw:
     def drawFrame(self):
@@ -705,15 +701,24 @@ class Wikipedia(GeneralApi):
         # reaching the punchline of some hilarious dad-joke. We wouldn't want that to happen, so the next line
         # of code is dedicated to you, Glenn.
         municipality = "Gothenburg" if placeData['municipality'] == "Göteborg" else placeData['municipality']
-        url = "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&titles="\
-            + municipality + "_Municipality&exchars=1000&exintro=1&explaintext=1&exsectionformat=plain"
         fileName = ""
-        wikiText = self.getStuff(url, fileName)
+        global ext
+        ext = ""
+        notFound = True
+        while notFound:
+            url = "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&titles="\
+            + municipality + "_Municipality" + ext + "&exchars=1000&exintro=1&explaintext=1&exsectionformat=plain"
+            wikiText = self.getStuff(url, fileName)
+            if b"Municipality may refer to" not in wikiText:
+                notFound = False
+            else:
+                ext = ",_Sweden"
+                time.sleep(0.2)
         wikiTextDict = json.loads(wikiText)
         with ease: self.text = list(wikiTextDict["query"]["pages"].values())[0]["extract"]
         if ease.ex: self.text = "N/A"
         wikiEntityUrl = "https://en.wikipedia.org/w/api.php?action=query&prop=pageprops&titles="\
-                        + municipality + "_Municipality&format=json"
+                        + municipality + "_Municipality" + ext + "&format=json"
         wikiEntityJson = self.getStuff(wikiEntityUrl, fileName)
         wikiEntityDict = json.loads(wikiEntityJson)
         with ease:
@@ -977,7 +982,10 @@ print(venv.install_dependencies())
 from datetime import datetime
 from operator import itemgetter
 from math import cos, asin, sqrt
+from sys import stdout
+from textwrap import dedent
 import xml.etree.ElementTree as ET
+import os.path
 import os
 import sys
 import requests
