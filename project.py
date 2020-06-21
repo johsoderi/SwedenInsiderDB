@@ -770,32 +770,24 @@ class Politics:
             parties["Sverigedemokraterna"] = float(data["data"][7]["values"][0])
             parties["Övriga"] = float(data["data"][8]["values"][0])
             colors = {}
-            colors["Moderaterna"] = fBlu
-            colors["Centerpartiet"] = fGrn
-            colors["Liberalerna"] = fBlu
-            colors["Kristdemokraterna"] = fBlu
-            colors["Miljöpartiet"] = fGrn
-            colors["Socialdemokraterna"] = fRed
-            colors["Vänsterpartiet"] = fRed
-            colors["Sverigedemokraterna"] = fYel
+            colors["Moderaterna"] = "\33[38;5;33m"
+            colors["Centerpartiet"] = "\33[38;5;29m" 
+            colors["Liberalerna"] = "\33[38;5;26m"
+            colors["Kristdemokraterna"] = "\33[38;5;57m"
+            colors["Miljöpartiet"] = "\33[38;5;34m"
+            colors["Socialdemokraterna"] = "\33[38;5;160m"
+            colors["Vänsterpartiet"] = "\33[38;5;124m"
+            colors["Sverigedemokraterna"] = "\33[38;5;94m"
             colors["Övriga"] = fWht
             descr = {}
-            descr["Moderaterna"] = "\33[38;5;184;48;5;233m  Right-wing conservatives. Leaders in murky oil biz. " \
-                                 + "Peddled away our healthcare system to friends for peanuts."
-            descr["Centerpartiet"] = "\33[38;5;184;48;5;233m  Centre-right liberals/farmers. Relevant outside of the " \
-                                   + "capital city walls, I suppose. Fierce redheaded leader."
-            descr["Liberalerna"] = "\33[38;5;184;48;5;233m  Conservatives/Neo-liberals. Formerly known as the 'People's " \
-                                 + "Party', now rocking a cock logo. Good for them!"
-            descr["Kristdemokraterna"] = "\33[38;5;184;48;5;233m  Christian conservatives. Because Jesus was such a " \
-                                       + "capitalist I guess? I wonder what went down in that temple!"
-            descr["Miljöpartiet"] = "\33[38;5;184;48;5;233m  Hard to place on a scale. Used to be more left-leaning and " \
-                                  + "friends with VP, now environment always numbah 1."
-            descr["Socialdemokraterna"] = "\33[38;5;184;48;5;233m  Centre-left. Traditionally leftists/SocDems, but " \
-                                        + "their coats are really catching wind these recent years."
-            descr["Vänsterpartiet"] = "\33[38;5;184;48;5;233m  The only leftist party still in the game to some degree. " \
-                                    + "They never gain much power, but keep their stance."
-            descr["Sverigedemokraterna"] = "\33[38;5;184;48;5;233m  Likes to dress up as Hitler, but cries about bullying " \
-                                         + "when no-one wants to play Goebbels. Watch out for iron bars!"
+            descr["Moderaterna"] = "\33[38;5;184;48;5;233m  Moderate Party (Liberal conservatism)"
+            descr["Centerpartiet"] = "\33[38;5;184;48;5;233m  Centre Party (Liberalism, Agrarianism)"
+            descr["Liberalerna"] = "\33[38;5;184;48;5;233m  Liberals (Liberalism, Social liberalism)" 
+            descr["Kristdemokraterna"] = "\33[38;5;184;48;5;233m  Christian Democrats (Christian democracy)"
+            descr["Miljöpartiet"] = "\33[38;5;184;48;5;233m  Green Party (Green politics)"
+            descr["Socialdemokraterna"] = "\33[38;5;184;48;5;233m  Swedish Social Democratic Party (Social democracy)"
+            descr["Vänsterpartiet"] = "\33[38;5;184;48;5;233m  Left Party (Socialism, Feminist politics)" 
+            descr["Sverigedemokraterna"] = "\33[38;5;184;48;5;233m  Social conservatism, Nationalism)"
             descr["Övriga"] = "\33[38;5;184;48;5;233m  The, as one may call them, rest."
             name = [None] * 9
             votes = [None] * 9
