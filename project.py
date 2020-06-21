@@ -14,8 +14,9 @@ mapBoxApiKey = "pk.eyJ1Ijoiam9oc29kZXJpIiwiYSI6ImNrYXBnZ3VkazAzdXMycXQ1d2NjbTdyZ
 # The above API key is just an example and won't work, but you can get one for free over at mapbox.com!
 #---------------------------------------------------------------------------------------------------------------#
 
+
 #####| BEGIN STYLING CODE |##################################################################
-# This is a template I made for stuff I want in most projects...                            #
+#  This is a template I made for ANSI escape code stuff.                                    #
 #----/ Imports /-----------------------------------------------------------------------------
 import os
 import platform
@@ -37,17 +38,18 @@ fBlk, fRed, fGrn, fYel, fBlu, fMag, fCya, fWht = \
 e+'30m',e+'31m',e+'32m',e+'33m',e+'34m',e+'35m',e+'36m',e+'37m'                  # Text color
 bBlk, bRed, bGrn, bYel, bBlu, bMag, bCya, bWht = \
 e+'40m',e+'41m',e+'42m',e+'43m',e+'44m',e+'45m',e+'46m',e+'47m'            # Background color
-bold, nobold, ital, noital, under, nounder, blink, noblink = \
-e+'1m',e+'22m', e+'3m', e+'23m', e+'4m',e+'24m', e+'5m', e+'25m'                 # Text style
+b, nb, i, ni, u, nu, bl, nbl = \
+e+'1m',e+'22m', e+'3m', e+'23m', e+'4m',e+'24m', e+'5m', e+'25m'
+o = ForangeBdarkgray = e+"38;5;166;48;5;233m"
+p = y = FyellowBdarkgray = e+"38;5;184;48;5;233m"
+# A function for more flexible coloring:
+def co (fg=0, bg=0):
+    fg="184" if not fg else str(fg)
+    bg="233" if not bg else str(bg)
+    return "\33[38;5;"+fg+";48;5;"+bg+"m"
 alloff = e+'0m'                                                         # Reset color & style
-# Styling example:
-# print(f'{bold+bGrn+fRed}These are {bRed+fGrn} some of {bCya+fYel} the color {bWht+fBlk} \
-# variations {bCya+fBlu} you {bYel+fMag} can {bRed+fYel} do!{alloff} \n\nAlso: \
-# {bold}bold{nobold} {ital}ital{noital} {under}under{nounder} {blink}blink{noblink} {alloff}')
-# Some extra color codes:
-o = ForangeBdarkgray = "\33[38;5;166m"
-y = FyellowBdarkgray = "\33[38;5;184;48;5;233m"
 #####| END STYLING CODE |####################################################################
+
 
 globPath = (os.path.dirname(__file__) + "/")
 
@@ -371,7 +373,7 @@ class Draw:
         menuImg.display(xloc=0, yloc=30, cropL=0, cropR=0, cropT=0, cropB=0)
         d = placeData
         z = zoomLevel
-        print(f"\33[38;5;184;48;5;233m{bold}") # Make it bold and yellow!
+        print(f"{p}{b}")
         mv(12,3)
         print(f"LAT {d['lat']}")
         mv(13,3)
@@ -464,7 +466,7 @@ class Menu:
         global newLoc
         zoomStep = 1
         moveStep = 1 / (zoomLevel*2)
-        print(f"{alloff}{bold}")
+        print(f"{alloff}{b}")
         mv(32,3)
         print(f"{o}G{y}ENERAL")
         mv(32,14)
@@ -671,21 +673,21 @@ class Crimes(GeneralApi):
         self.crimeJSON = self.getStuff(self.url, self.fileName)
         json_response = json.loads(self.crimeJSON)
         try:
-            self.desc = "\33[38;5;184;48;5;233m" + json_response["data"][0]["description"]
+            self.desc = p + json_response["data"][0]["description"]
             self.cont = json_response["data"][0]["content"]
             self.cont = self.cont.replace("<br>", "\n")
             self.cont = self.cont.replace("<br />", "\n")
-            self.cont = self.cont.replace("<p>", "")
-            self.cont = self.cont.replace("</p>", "")
-            self.cont = self.cont.replace("<strong>", "\33[33m")
-            self.cont = self.cont.replace("</strong>", "\33[38;5;184;48;5;233m")
+            self.cont = self.cont.replace("<p>", p)
+            self.cont = self.cont.replace("</p>", p)
+            self.cont = self.cont.replace("<strong>", b)
+            self.cont = self.cont.replace("</strong>", nb)
             self.time = "\33[33m" + json_response["data"][0]["pubdate_iso8601"][:10] + " " + \
-                        json_response["data"][0]["pubdate_iso8601"][11:16] + "\33[38;5;184;48;5;233m"
+                        json_response["data"][0]["pubdate_iso8601"][11:16] + p 
         except:
             self.desc = "The police in " + placeData['municipality'] + " haven't reported anything lately!"
             self.cont = ""
             self.time = "N/A"
-        self.text = "\33[38;5;184;48;5;233mLatest police report from the area: " + self.time + "\n" \
+        self.text = p + "Latest police report from the area: " + self.time + "\n" \
                     + textwrap.fill(self.desc, 110) + "\n" + textwrap.fill(self.cont, 110)
 
 class Wikipedia(GeneralApi):
@@ -755,9 +757,9 @@ class Politics:
                   {"code":"ContentsCode","selection":{"filter":"item","values":["ME0104B2"]}},{"code":"Tid",\
                    "selection":{"filter": "item","values":["2018"]}}],"response":{"format":"json"}}
         resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=json.dumps(payload))
-        # The response data is preceded with a BOM signature, so it can't be used as a dict directly, we have to shave it off first.
+        # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
         data = resp.text.encode().decode("utf-8-sig")
-        try:
+        with ease(2, "Error parsing election data"):
             data = eval(data)
             parties = {}
             parties["Moderaterna"] = float(data["data"][0]["values"][0])
@@ -770,25 +772,25 @@ class Politics:
             parties["Sverigedemokraterna"] = float(data["data"][7]["values"][0])
             parties["Övriga"] = float(data["data"][8]["values"][0])
             colors = {}
-            colors["Moderaterna"] = "\33[38;5;33m"
-            colors["Centerpartiet"] = "\33[38;5;29m" 
-            colors["Liberalerna"] = "\33[38;5;26m"
-            colors["Kristdemokraterna"] = "\33[38;5;57m"
-            colors["Miljöpartiet"] = "\33[38;5;34m"
-            colors["Socialdemokraterna"] = "\33[38;5;160m"
-            colors["Vänsterpartiet"] = "\33[38;5;124m"
-            colors["Sverigedemokraterna"] = "\33[38;5;94m"
-            colors["Övriga"] = fWht
+            colors["Moderaterna"] = f"{co(111,19)} (M)  "
+            colors["Centerpartiet"] = f"{co(231,29)} (C)  " 
+            colors["Liberalerna"] = f"{co(26,231)} (L)  "
+            colors["Kristdemokraterna"] = f"{co(231,26)} (KD) "
+            colors["Miljöpartiet"] = f"{co(184,34)} (MP) "
+            colors["Socialdemokraterna"] = f"{co(231,160)} (S)  "
+            colors["Vänsterpartiet"] = f"{co(231,124)} (V)  "
+            colors["Sverigedemokraterna"] = f"{co(33,184)} (SD) "
+            colors["Övriga"] = f"{co(231,233)} (*)  "
             descr = {}
-            descr["Moderaterna"] = "\33[38;5;184;48;5;233m  Moderate Party (Liberal conservatism)"
-            descr["Centerpartiet"] = "\33[38;5;184;48;5;233m  Centre Party (Liberalism, Agrarianism)"
-            descr["Liberalerna"] = "\33[38;5;184;48;5;233m  Liberals (Liberalism, Social liberalism)" 
-            descr["Kristdemokraterna"] = "\33[38;5;184;48;5;233m  Christian Democrats (Christian democracy)"
-            descr["Miljöpartiet"] = "\33[38;5;184;48;5;233m  Green Party (Green politics)"
-            descr["Socialdemokraterna"] = "\33[38;5;184;48;5;233m  Swedish Social Democratic Party (Social democracy)"
-            descr["Vänsterpartiet"] = "\33[38;5;184;48;5;233m  Left Party (Socialism, Feminist politics)" 
-            descr["Sverigedemokraterna"] = "\33[38;5;184;48;5;233m  Social conservatism, Nationalism)"
-            descr["Övriga"] = "\33[38;5;184;48;5;233m  The, as one may call them, rest."
+            descr["Moderaterna"] = "Moderate Party [Liberal conservatism]"
+            descr["Centerpartiet"] = "Centre Party [Liberalism, Agrarianism]"
+            descr["Liberalerna"] = "Liberals [Liberalism, Social liberalism]" 
+            descr["Kristdemokraterna"] = "Christian Democrats [Christian democracy]"
+            descr["Miljöpartiet"] = "Green Party [Green politics]"
+            descr["Socialdemokraterna"] = "Swedish Social Democratic Party [Social democracy]"
+            descr["Vänsterpartiet"] = "Left Party [Socialism, Feminist politics]" 
+            descr["Sverigedemokraterna"] = "Sweden Democrats [Social conservatism, Nationalism]"
+            descr["Övriga"] = "The, as one may call them, rest."
             name = [None] * 9
             votes = [None] * 9
             color = [None] * 9
@@ -800,15 +802,27 @@ class Politics:
                 color[i] = colors[key]
                 descrp[i] = descr[key]
                 i = i + 1
-            politicsStr = "\33[38;5;184;48;5;233m"
+            politicsStr = p
             politicsStr += "2018 Election Results for the " + placeData['municipality'] + " Municipal Assembly:                    \n"
             for x in range(0,9):
-                politicsStr += "\n" + color[x] + name[x] + ": " + ForangeBdarkgray + str(votes[x]) + "%"+"\n" + descrp[x]
+                name[x] = "Other" if name[x] == "Övriga" else name[x]
+                politicsStr += "\n" + color[x] + name[x] + (" " * (20-len(name[x]))) + f"{p} " + o + str(votes[x]) + f"% {p}" +  descrp[x] 
+            politicsStr += f"\n\nGrossly generalized reference scale of the Swedish political spectrum:\n\n" \
+                         + f"{co(184,124)}  ☭  Far-left  {p} " \
+                         + f"{co(231,124)} (V) {p} " \
+                         + f"{co(231,160)} (S) {p} " \
+                         + f"{co(184,34)} (MP) {p} " \
+                         + f"{co(231,26)} (KD) {p} " \
+                         + f"{co(231,29)} (C) {p} " \
+                         + f"{co(26,231)} (L) {p} " \
+                         + f"{co(111,19)} (M) {p} " \
+                         + f"{co(33,184)} (SD) {p} " \
+                         + f"{co(16,124)}  卐{co(231,124)}  Far-right  {p}"
             politicsStr += alloff + y
-        except:
+        if ease.ex:
             draw.drawFrame()
             mv(36,0)
-            politicsStr = ForangeBdarkgray + "Something went wrong while fetching data from statistikdatabasen.scb.se.\n\n"+alloff
+            politicsStr = o + "Something went wrong while fetching data from statistikdatabasen.scb.se.\n\n"+alloff
         return politicsStr
 
 class Dating:
@@ -820,7 +834,7 @@ class Dating:
         global ages
         gender = ""
         mv(35,0)
-        print(f"\33[38;5;184;48;5;233mTo give you a fair picture of your dating chances in {placeData['municipality']}, " +
+        print(f"{p}To give you a fair picture of your dating chances in {placeData['municipality']}, " +
               f"you are requested to answer a few questions:\n\n" +
               f"Do you want to date a {o}M{y}an, " +
               f"{o}W{y}oman or " +
@@ -832,7 +846,7 @@ class Dating:
         else: gender = ["1", "2"]
         draw.drawFrame()
         mv(35,0)
-        print(f"What ages are you looking for? ({ForangeBdarkgray}Y{FyellowBdarkgray}es or {ForangeBdarkgray}N{FyellowBdarkgray}o)\n")
+        print(f"What ages are you looking for? ({o}Y{p}es or {o}N{p}o)\n")
         agesQuery = []
         ages = ["15-19","20-24","25-29","30-34","35-39","40-44","45-49","50-54","55-59","60-64","65-69",\
                 "70-74","75-79","80-84","85-89","90-94","95-99","100+"]
@@ -890,26 +904,26 @@ class Dating:
                     theBar = theBar + fRed + "\u2665"
                 else:
                     theBar = theBar + fYel + " "
-                loveBar = y + bold + "[" + nobold + theBar + (" " * (100-i)) + y + bold + "]"
+                loveBar = y + b + "[" + nb + theBar + (" " * (100-i)) + y + b + "]"
                 mv(37,0)
-                print(f"{bold}{y}{currPercent:02d}% {nobold}{loveBar}{bold}")
+                print(f"{b}{y}{currPercent:02d}% {nb}{loveBar}{b}")
             mv(39,0)
-            print(f"{bold}{y}Single: {nobold}{fRed}{str(single)}\n")
-            print(f"{bold}{y}Married: {nobold}{fRed}{str(married)}\n")
-            print(f"{bold}{y}Divorced: {nobold}{fRed}{str(divorced)}\n")
-            print(f"{bold}{y}Widows/Widowers: {nobold}{fRed}{str(widow)}\n")
+            print(f"{b}{y}Single: {nb}{fRed}{str(single)}\n")
+            print(f"{b}{y}Married: {nb}{fRed}{str(married)}\n")
+            print(f"{b}{y}Divorced: {nb}{fRed}{str(divorced)}\n")
+            print(f"{b}{y}Widows/Widowers: {nb}{fRed}{str(widow)}\n")
             print(alloff)
         except:
             draw.drawFrame()
             mv(36,0)
-            print(f"{ForangeBdarkgray}Something went wrong fetching data from statistikdatabasen.scb.se\n\n{alloff}")
+            print(f"{o}Something went wrong fetching data from statistikdatabasen.scb.se\n\n{alloff}")
 
 class Search:
     def __init__(self, place):
         pass
     def type(self):
         mv(35,0)
-        print(f"\33[38;5;184;48;5;233mDo you want to search for {o}T{y}own (Postort), " \
+        print(f"{p}Do you want to search for {o}T{y}own (Postort), " \
             + f"{o}M{y}unicipality (Kommun), {o}C{y}ounty (Län), {o}P{y}ostcode (Postnummer) or {o}L{y}ong+Lat?")
         searchType = menu.getch()
         if searchType.lower() == "t": self.searchKey("postalTown","Postort/Town")
@@ -923,7 +937,7 @@ class Search:
         global placeData
         draw.drawFrame()
         mv(35,0)
-        term = input(f"\33[38;5;184;48;5;233m{text}: ")
+        term = input(f"{p}{text}: ")
         print("Searching...")
         term = term.rstrip().replace(" ", "") if key == "postalCode" else term.rstrip()
         newPlaceData = bigData.findByKey(key, term)
@@ -946,9 +960,9 @@ class Search:
         global placeData
         draw.drawFrame()
         mv(35,0)
-        lat = input("\33[38;5;184;48;5;233mLatitude: ")
+        lat = input("{p}Latitude: ")
         lat = lat.rstrip()
-        lon = input("\33[38;5;184;48;5;233mLongitude: ")
+        lon = input("{p}Longitude: ")
         lon = lon.rstrip()
         print("Searching...")
         term = {'lat':float(lat), 'lon':float(lon)}
@@ -1010,5 +1024,5 @@ search = Search(placeData)
 menu = Menu()
 draw.drawFrame()
 mv(35,0)
-print(textwrap.fill(wiki.text, 110), y)
+print(textwrap.fill(wiki.text, 110), p)
 menu.menu()
