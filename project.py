@@ -43,7 +43,7 @@ e+'1m',e+'22m', e+'3m', e+'23m', e+'4m',e+'24m', e+'5m', e+'25m'
 o = ForangeBdarkgray = e+"38;5;166;48;5;233m"
 p = y = FyellowBdarkgray = e+"38;5;184;48;5;233m"
 # A function for more flexible coloring:
-def co (fg=0, bg=0):
+def co (fg="", bg=""):
     fg="184" if not fg else str(fg)
     bg="233" if not bg else str(bg)
     return "\33[38;5;"+fg+";48;5;"+bg+"m"
@@ -396,6 +396,12 @@ class Draw:
         print(f"POPULATION {wiki.population}")
         mv(23,3)
         print(f"DENSITY {wiki.popDensity} Ppl/Km2")
+        mv(24,3)
+        print(f"ANN INCOME (AGE20-64)")
+        mv(25,3)
+        print(f"MEAN SEK{economy.salaryMean}K")
+        mv(26,3)
+        print(f"MEDIAN SEK{economy.salaryMedian}K")
 
     def displayCursive(self, text):
         # This method shows the name of the municipality in large, friendly letters on the top of the screen. I made the
@@ -443,6 +449,7 @@ class Menu:
             map.update()
             mv(36,0)
             wiki.update()
+            economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
             coatImg = Image(name="tmp/coat.png", width=32)
             draw.drawFrame()
@@ -598,6 +605,7 @@ class Menu:
             map.update()
             mv(36,0)
             wiki.update()
+            economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
             coatImg = Image(name="tmp/coat.png", width=32)
             draw.drawFrame()
@@ -694,7 +702,7 @@ class Wikipedia(GeneralApi):
     def __init__(self):
         self.update()
     def update(self):
-        print("Fetching data from Wikipedia...")
+        print("Fetching data...")
         mv(35,0)
         # So far, I've found only one city pretentious enough to internationalize the title of their Wikipedia
         # page, causing all API calls to English Wikipedia using the Swedish name to return garbage. While this
@@ -749,6 +757,47 @@ class Wikipedia(GeneralApi):
         if ease.ex: coatImgUrl = "https://qr.ax/m537"
         self.getStuff(coatImgUrl, "tmp/coat.png")
 
+class Economy:
+    def __init__(self, place):
+        self.update()
+    def update(self):
+        self.salaryMedian = self.getSalaryMedian()
+        self.salaryMean = self.getSalaryMean()
+    def getSalaryMedian(self):
+        medianPayload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07EjAggr","values":[placeData['muniCode']]}}, \
+                        {"code":"Kon","selection":{"filter":"item","values":["1+2"]}}, \
+                        {"code":"Alder","selection":{"filter":"vs:Ålder4gr","values":["20-64"]}}, \
+                        {"code":"ContentsCode","selection":{"filter":"item","values":["000001ON"]}}, \
+                        {"code":"Tid","selection":{"filter":"item","values":["2018"]}}],"response":{"format":"json"}}
+        with ease(2, "API response error"):    
+            resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/HE/HE0110/HE0110A/NetInk02",data=json.dumps(medianPayload))
+            # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
+            data = resp.text.encode().decode("utf-8-sig")
+        with ease(2, "Error evaluating income data"):
+            data = eval(data)
+        with ease(2, "Error parsing income data"):
+            salaryMedian = float(data["data"][0]["values"][0])
+        if ease.ex:
+            salaryMedian = 0
+        return salaryMedian
+    def getSalaryMean(self):
+        meanPayload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07EjAggr","values":[placeData['muniCode']]}}, \
+                        {"code":"Kon","selection":{"filter":"item","values":["1+2"]}}, \
+                        {"code":"Alder","selection":{"filter":"vs:Ålder4gr","values":["20-64"]}}, \
+                        {"code":"ContentsCode","selection":{"filter":"item","values":["000001OR"]}}, \
+                        {"code":"Tid","selection":{"filter":"item","values":["2018"]}}],"response":{"format":"json"}}
+        with ease(2, "API response error"):    
+            resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/HE/HE0110/HE0110A/NetInk02",data=json.dumps(meanPayload))
+            # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
+            data = resp.text.encode().decode("utf-8-sig")
+        with ease(2, "Error evaluating income data"):
+            data = eval(data)
+        with ease(2, "Error parsing income data"):
+            salaryMedian = float(data["data"][0]["values"][0])
+        if ease.ex:
+            salaryMedian = 0
+        return salaryMedian
+
 class Politics:
     def __init__(self, place):
         self.text = self.getPartyList()
@@ -756,31 +805,33 @@ class Politics:
         payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07+BaraEjAggr","values":[placeData['muniCode']]}},\
                   {"code":"ContentsCode","selection":{"filter":"item","values":["ME0104B2"]}},{"code":"Tid",\
                    "selection":{"filter": "item","values":["2018"]}}],"response":{"format":"json"}}
-        resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=json.dumps(payload))
-        # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
-        data = resp.text.encode().decode("utf-8-sig")
-        with ease(2, "Error parsing election data"):
+        with ease(2, "API response error"):    
+            resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=json.dumps(payload))
+            # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
+            data = resp.text.encode().decode("utf-8-sig")
+        with ease(2, "Error evaluating election data"):
             data = eval(data)
+        with ease(2, "Error parsing election data"):
             parties = {}
-            parties["Moderaterna"] = float(data["data"][0]["values"][0])
-            parties["Centerpartiet"] = float(data["data"][1]["values"][0])
-            parties["Liberalerna"] = float(data["data"][2]["values"][0])
-            parties["Kristdemokraterna"] = float(data["data"][3]["values"][0])
-            parties["Miljöpartiet"] = float(data["data"][4]["values"][0])
-            parties["Socialdemokraterna"] = float(data["data"][5]["values"][0])
             parties["Vänsterpartiet"] = float(data["data"][6]["values"][0])
+            parties["Socialdemokraterna"] = float(data["data"][5]["values"][0])
+            parties["Miljöpartiet"] = float(data["data"][4]["values"][0])
+            parties["Centerpartiet"] = float(data["data"][1]["values"][0])
+            parties["Kristdemokraterna"] = float(data["data"][3]["values"][0])
+            parties["Liberalerna"] = float(data["data"][2]["values"][0])
+            parties["Moderaterna"] = float(data["data"][0]["values"][0])
             parties["Sverigedemokraterna"] = float(data["data"][7]["values"][0])
             parties["Övriga"] = float(data["data"][8]["values"][0])
-            colors = {}
-            colors["Moderaterna"] = f"{co(111,19)} (M)  "
-            colors["Centerpartiet"] = f"{co(231,29)} (C)  " 
-            colors["Liberalerna"] = f"{co(26,231)} (L)  "
-            colors["Kristdemokraterna"] = f"{co(231,26)} (KD) "
-            colors["Miljöpartiet"] = f"{co(184,34)} (MP) "
-            colors["Socialdemokraterna"] = f"{co(231,160)} (S)  "
-            colors["Vänsterpartiet"] = f"{co(231,124)} (V)  "
-            colors["Sverigedemokraterna"] = f"{co(33,184)} (SD) "
-            colors["Övriga"] = f"{co(231,233)} (*)  "
+            logos = {}
+            logos["Moderaterna"]         = [111, 19, '(M) ']
+            logos["Centerpartiet"]       = [231, 29, '(C) '] 
+            logos["Liberalerna"]         = [26,  231,'(L) ']
+            logos["Kristdemokraterna"]   = [231, 26, '(KD)']
+            logos["Miljöpartiet"]        = [184, 34, '(MP)']
+            logos["Socialdemokraterna"]  = [231, 160,'(S) ']
+            logos["Vänsterpartiet"]      = [231, 124,'(V) ']
+            logos["Sverigedemokraterna"] = [33,  184,'(SD)']
+            logos["Övriga"]              = [231, 239,'(*) ']
             descr = {}
             descr["Moderaterna"] = "Moderate Party [Liberal conservatism]"
             descr["Centerpartiet"] = "Centre Party [Liberalism, Agrarianism]"
@@ -790,39 +841,40 @@ class Politics:
             descr["Socialdemokraterna"] = "Swedish Social Democratic Party [Social democracy]"
             descr["Vänsterpartiet"] = "Left Party [Socialism, Feminist politics]" 
             descr["Sverigedemokraterna"] = "Sweden Democrats [Social conservatism, Nationalism]"
-            descr["Övriga"] = "The, as one may call them, rest."
+            descr["Övriga"] = "Others"
             name = [None] * 9
             votes = [None] * 9
-            color = [None] * 9
+            logo = [None] * 9
             descrp = [None] * 9
             i = 0
             for key, value in sorted(parties.items(), key = itemgetter(1), reverse = True):
                 name[i] = key
                 votes[i] = value
-                color[i] = colors[key]
+                logo[i] = colors[key]
                 descrp[i] = descr[key]
                 i = i + 1
             politicsStr = p
             politicsStr += "2018 Election Results for the " + placeData['municipality'] + " Municipal Assembly:                    \n"
+            eights = [u"\u258F", u"\u258E", u"\u258D", u"\u258C", u"\u258B", u"\u258A", u"\u2589", u"\u2588", ""]
             for x in range(0,9):
-                name[x] = "Other" if name[x] == "Övriga" else name[x]
-                politicsStr += "\n" + color[x] + name[x] + (" " * (20-len(name[x]))) + f"{p} " + o + str(votes[x]) + f"% {p}" +  descrp[x] 
+                fg = logo[x][0]
+                bg = logo[x][1]
+                barCol = co(bg, "233")
+                logo = f"{co(fg, bg)}{logo[x][2]}"
+                bar = (u"\u2588" * int(votes[x] // 1)) + eights[(floor((votes[x] % 1) / 0.125) ) -1]
+                politicsStr += f"\n{logo}{p} {barCol}{bar}{p}{o} {str(votes[x])}% {p}{descrp[x]}"
             politicsStr += f"\n\nGrossly generalized reference scale of the Swedish political spectrum:\n\n" \
-                         + f"{co(184,124)}  ☭  Far-left  {p} " \
-                         + f"{co(231,124)} (V) {p} " \
-                         + f"{co(231,160)} (S) {p} " \
-                         + f"{co(184,34)} (MP) {p} " \
-                         + f"{co(231,26)} (KD) {p} " \
-                         + f"{co(231,29)} (C) {p} " \
-                         + f"{co(26,231)} (L) {p} " \
-                         + f"{co(111,19)} (M) {p} " \
-                         + f"{co(33,184)} (SD) {p} " \
-                         + f"{co(16,124)}  卐{co(231,124)}  Far-right  {p}"
-            politicsStr += alloff + y
+                         + f"{co(184,124)}  ☭  Far-left  {p} "
+            spectrum = ["(V)", "(S)", "(MP)", "(C)", "(KD)", "(L)", "(M)", "(SD)"]
+            for i in range(0,8):
+                for c in color:
+                    if spectrum[i] in c[2]:
+                        politicsStr += f"{ co(c[0],c[1])}{c[2].replace(' ','')}{p} "
+            politicsStr += f"{co(184,19)}  卐 Far-right  {p}"
         if ease.ex:
             draw.drawFrame()
             mv(36,0)
-            politicsStr = o + "Something went wrong while fetching data from statistikdatabasen.scb.se.\n\n"+alloff
+            politicsStr = o + "Something went wrong while fetching data from statistikdatabasen.scb.se.\n\n"+p
         return politicsStr
 
 class Dating:
@@ -947,6 +999,7 @@ class Search:
             map.update()
             mv(35,0)
             wiki.update()
+            economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
             coatImg = Image(name="tmp/coat.png", width=32)
             draw.drawFrame()
@@ -973,6 +1026,7 @@ class Search:
             map.update()
             mv(35,0)
             wiki.update()
+            economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
             coatImg = Image(name="tmp/coat.png", width=32)
             draw.drawFrame()
@@ -987,7 +1041,7 @@ print(venv.install_dependencies())
 
 from datetime import datetime
 from operator import itemgetter
-from math import cos, asin, sqrt
+from math import cos, asin, sqrt, modf, floor
 from sys import stdout
 from textwrap import dedent
 import xml.etree.ElementTree as ET
@@ -1008,6 +1062,7 @@ zoomLevel = 2
 ease = ContextManager()
 bigData = GibData()
 placeData = bigData.gibRandom()
+economy = Economy(placeData)
 draw = Draw()
 wiki = Wikipedia()
 map = Maps(300, 200, mapBoxApiKey, "tmp/map.jpg")
