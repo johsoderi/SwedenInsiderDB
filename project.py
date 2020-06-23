@@ -5,7 +5,7 @@
 # Project name: "SwedenInsiderDB"
 # Author: johsoderi
 # Recommended Terminal settings:
-# Size: 118*57
+# Size: 118*61
 # Font: PT Mono Regular 12p, Line spacing: 0,929
 # Declare as XTerm-256color. Display ANSI colors.
 
@@ -391,16 +391,18 @@ class Draw:
         mv(20,3)
         print(f"MUNICIPALITY:")
         mv(21,3)
-        print(f"AREA {wiki.area} Km2")
+        print(f"CODE {placeData['muniCode']}")
         mv(22,3)
-        print(f"POPULATION {wiki.population}")
+        print(f"AREA {wiki.area} Km2")
         mv(23,3)
-        print(f"DENSITY {wiki.popDensity} Ppl/Km2")
+        print(f"POPULATION {wiki.population}")
         mv(24,3)
-        print(f"ANN INCOME (AGE20-64)")
+        print(f"DENSITY {wiki.popDensity} Ppl/Km2")
         mv(25,3)
-        print(f"MEAN SEK{economy.salaryMean}K")
+        print(f"ANN INCOME (AGE20-64)")
         mv(26,3)
+        print(f"MEAN SEK{economy.salaryMean}K")
+        mv(27,3)
         print(f"MEDIAN SEK{economy.salaryMedian}K")
 
     def displayCursive(self, text):
@@ -463,7 +465,7 @@ class Menu:
             mapImg = Image(name="tmp/map.jpg", width=118)
             draw.drawFrame()
             mv(35,0)
-            print("Found nothing new going in this direction...", y)
+            print("Nothing new here...", y)
         print(f"{y}")
         self.menu()
 
@@ -483,7 +485,7 @@ class Menu:
         mv(32,36)
         print(f"{o}C{y}RIME")
         mv(32,47)
-        print(f"{o}{y}")
+        print(f"{y}S{o}U{y}RVEY")
         mv(32,58)
         print(f"{o}N{y}/{o}S{y}/{o}W{y}/{o}E")
         mv(32,69)
@@ -495,7 +497,7 @@ class Menu:
         mv(32,102)
         print(f"{y}E{o}X{y}IT")
 
-        mv(56,0)
+        mv(60,0)
         print(" ")
 
         # GENERAL
@@ -525,10 +527,12 @@ class Menu:
             print(f"{y}")
             self.menu()
 
-        # EMPTY SLOT
-        if self.menuChoice == "_" or self.menuChoice == "_":
+        # CITIZEN SURVEY
+        if self.menuChoice == "U" or self.menuChoice == "u":
             draw.drawFrame()
             mv(35,0)
+            citizenSurvey.update()
+            print(citizenSurvey.text)
             print(f"{y}")
             self.menu()
 
@@ -793,10 +797,10 @@ class Economy:
         with ease(2, "Error evaluating income data"):
             data = eval(data)
         with ease(2, "Error parsing income data"):
-            salaryMedian = float(data["data"][0]["values"][0])
+            salaryMean = float(data["data"][0]["values"][0])
         if ease.ex:
-            salaryMedian = 0
-        return salaryMedian
+            salaryMean = 0
+        return salaryMean
 
 class Politics:
     def __init__(self, place):
@@ -823,15 +827,15 @@ class Politics:
             parties["Sverigedemokraterna"] = float(data["data"][7]["values"][0])
             parties["Övriga"] = float(data["data"][8]["values"][0])
             logos = {}
-            logos["Moderaterna"]         = [111, 19, '(M) ']
-            logos["Centerpartiet"]       = [231, 29, '(C) '] 
-            logos["Liberalerna"]         = [26,  231,'(L) ']
-            logos["Kristdemokraterna"]   = [231, 26, '(KD)']
-            logos["Miljöpartiet"]        = [184, 34, '(MP)']
-            logos["Socialdemokraterna"]  = [231, 160,'(S) ']
-            logos["Vänsterpartiet"]      = [231, 124,'(V) ']
-            logos["Sverigedemokraterna"] = [33,  184,'(SD)']
-            logos["Övriga"]              = [231, 239,'(*) ']
+            logos["Moderaterna"] = ["111", "19", "(M) "]
+            logos["Centerpartiet"] = ["231", "29", "(C) "] 
+            logos["Liberalerna"] = ["26",  "231","(L) "]
+            logos["Kristdemokraterna"] = ["231", "26", "(KD)"]
+            logos["Miljöpartiet"] = ["184", "34", "(MP)"]
+            logos["Socialdemokraterna"] = ["231", "160","(S) "]
+            logos["Vänsterpartiet"] = ["231", "124","(V) "]
+            logos["Sverigedemokraterna"] = ["33",  "184","(SD)"]
+            logos["Övriga"] = ["231", 239,"(*) "]
             descr = {}
             descr["Moderaterna"] = "Moderate Party [Liberal conservatism]"
             descr["Centerpartiet"] = "Centre Party [Liberalism, Agrarianism]"
@@ -850,7 +854,7 @@ class Politics:
             for key, value in sorted(parties.items(), key = itemgetter(1), reverse = True):
                 name[i] = key
                 votes[i] = value
-                logo[i] = colors[key]
+                logo[i] = logos[key]
                 descrp[i] = descr[key]
                 i = i + 1
             politicsStr = p
@@ -860,14 +864,14 @@ class Politics:
                 fg = logo[x][0]
                 bg = logo[x][1]
                 barCol = co(bg, "233")
-                logo = f"{co(fg, bg)}{logo[x][2]}"
+                logod = f"{co(fg, bg)}{logo[x][2]}"
                 bar = (u"\u2588" * int(votes[x] // 1)) + eights[(floor((votes[x] % 1) / 0.125) ) -1]
-                politicsStr += f"\n{logo}{p} {barCol}{bar}{p}{o} {str(votes[x])}% {p}{descrp[x]}"
+                politicsStr += f"\n{logod}{p}  {barCol}{bar}{p}{o} {str(votes[x])}% {p}{descrp[x]}\n"
             politicsStr += f"\n\nGrossly generalized reference scale of the Swedish political spectrum:\n\n" \
                          + f"{co(184,124)}  ☭  Far-left  {p} "
             spectrum = ["(V)", "(S)", "(MP)", "(C)", "(KD)", "(L)", "(M)", "(SD)"]
             for i in range(0,8):
-                for c in color:
+                for c in logo:
                     if spectrum[i] in c[2]:
                         politicsStr += f"{ co(c[0],c[1])}{c[2].replace(' ','')}{p} "
             politicsStr += f"{co(184,19)}  卐 Far-right  {p}"
@@ -876,11 +880,76 @@ class Politics:
             mv(36,0)
             politicsStr = o + "Something went wrong while fetching data from statistikdatabasen.scb.se.\n\n"+p
         return politicsStr
+    
+class CitizenSurvey:
+    def __init__(self, place):
+        self.update()
+    def update(self):
+        self.text = self.getCitizenSurvey()
+    def getCitizenSurvey(self):
+        year = 2019
+        noResult = True
+        while (noResult) and (year > 2009):
+            citizenSurveyPayload = {"query":[{"code":"Region","selection":{"filter":"item","values":[placeData['muniCode']]}},
+                {"code":"Kon","selection":{"filter":"item","values":["1+2"]}},
+                {"code": "MedborNRI","selection": {"filter": "item","values": [
+                "Fr A8:1", "Fr A9:1", "Fr A7:1", "Fr A7:2", "Fr A7:3", "Fr A1:1", "Fr A2:1",
+                "Fr A2:2", "Fr A3:1", "Fr A4:1", "Fr A4:2", "Fr A4:3", "Fr A5:1", "Fr A5:2",
+                "Fr A5:3", "Fr A6:1", "Fr A6:2", "Fr A6:3", "Fr A6:4", "Fr A6:5" ]}},
+                {"code":"ContentsCode","selection":{"filter":"item","values":["000000WO"]}},
+                {"code":"Tid","selection":{"filter":"item","values":[str(year)]}}],"response":{"format":"json"}}
+            with ease(2, "API response error"):    
+                resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0003/MedborgarenA",data=json.dumps(citizenSurveyPayload))
+                # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
+                data = resp.text.encode().decode("utf-8-sig")
+            with ease(2, "Error evaluating survey data"):
+                data = eval(data)
+            if str( data["data"][0]["values"][0] ) == "..":
+                year=year-1
+            else:
+                #print(data)
+                noResult = False
 
+        surveyText = f"{o}The citizens of " + placeData["municipality"] + f" answered the following questions about their municipality in {year}:{y}\n\n"
+        questions = [
+            "How pleased are you in general with the municipality as a place to live in?",
+            "Would you recommend your friends to move here?",
+            "What do you think of...\n...the possibilities to get employment within a reasonable distance?",
+            "...the availability of university or college educations within a reasonable distance?",
+            "...the availability of other educations within a reasonable distance?",
+            "...the possibilities to find good housing?",
+            "...the availability of bicycle lanes and walkways?",
+            "...the possibilities to use public transport for travelling?",
+            "...the availability of long distance travel connections?",
+            "...the availability of grocery stores within a reasonable distance?",
+            "...the availability of other stores and services within a reasonable distance?",
+            "...the availability of coffee shops/bars/restaurants within a reasonable distance?",
+            "...the availability of recreation areas, parks and nature?",
+            "...the possibilities to exercise hobbies such as sports, culture, outdoor life, club activities?",
+            "...the availability of sports events?",
+            "...the availability of culture events?",
+            "...the availability of entertainment?",
+            "How safe do you feel outdoors during evenings and nights?",
+            "How safe do you feel against threats, muggings and assault?",
+            "How safe do you feel against home invasions?"
+        ]
+        with ease(2, "Error parsing survey data"):
+            x = 0
+            for question in questions:
+                surveyText += question + f" {o}" + str(data["data"][x]["values"][0]) + f"/10{y}\n"
+                x=x+1
+            pass
+        if ease.ex:
+            surveyText = "N/A"
+        if noResult:
+            surveyText = f"{placeData['municipality']} municipality has chosen not to use this citizen survey.\n" \
+                       + f"There might be a local variant, try searching for:" \
+                       + f"\"{placeData['municipality']}s kommun medborgarundersökning\" on the web."
+        return surveyText
+   
 class Dating:
     def __init__(self):
         pass
-
     def date(self):
         global i
         global ages
@@ -888,9 +957,7 @@ class Dating:
         mv(35,0)
         print(f"{p}To give you a fair picture of your dating chances in {placeData['municipality']}, " +
               f"you are requested to answer a few questions:\n\n" +
-              f"Do you want to date a {o}M{y}an, " +
-              f"{o}W{y}oman or " +
-              f"{o}E{y}ither?")
+              f"Do you want to date a {o}M{y}an, {o}W{y}oman or {o}E{y}ither?")
         genderAnsw = menu.getch()
         if genderAnsw.lower() == "m": gender = ["1"]
         elif genderAnsw.lower() == "w": gender = ["2"]
@@ -906,16 +973,16 @@ class Dating:
             print(ages[item])
         for i in range(1,19):
             mv(i+36,7)
-            print("<--", end="")
+            print(f"{b}<-----", end="")
             sys.stdout.flush()
             rightAgeOrNot = menu.getch()
             if rightAgeOrNot.lower() == "y":
                 mv(i+36,7)
-                print("\33[32m<--", end="\33[0m")
+                print(f"{b}\33[32m<-----", end=alloff)
                 agesQuery.append(ages[i-1])
             else:
                 mv(i+36,7)
-                print("\33[31m<--", end="\33[0m")
+                print(f"{b}\33[31m<-----", end=alloff)
         payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07","values":[placeData['muniCode']]}},\
                 {"code":"Civilstand","selection":{"filter":"item","values":["OG","G","SK","ÄNKL"]}},{"code":"Alder",\
                 "selection":{"filter":"agg:Ålder5år","values":agesQuery}},{"code":"Kon","selection":{"filter":"item",\
@@ -1075,6 +1142,7 @@ menuImg = Image(name="data/meny.png", width=117)
 latestCrime = Crimes()
 dating = Dating()
 politics = Politics(placeData)
+citizenSurvey = CitizenSurvey(placeData)
 search = Search(placeData)
 menu = Menu()
 draw.drawFrame()
