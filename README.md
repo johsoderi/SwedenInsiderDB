@@ -2,76 +2,82 @@
 
 # SwedenInsiderDB
 
-This is a project I started to work on during the Python beginner course "Programming & Systems Design" at Nackademin in Stockholm 2018, but I've expanded on it since then.
+This is a project I started working on during the Python beginner course "Programming & Systems Design" at Nackademin in Stockholm 2018, but I've expanded on it since.
 The intention was to provide an information platform for people inclined to relocate inside of Sweden, and for foreigners who plan to move here.
-It aims to collect information about a place from different sources and present them in a neat way, giving the user an overview of a place they might be interested in.
+It aims to collect information about a place from different sources and present them in a neat way, giving the user a basic overview of a place they might be interested in.
 
-To be completely honest though, it's probably best suited as a prop in an 80's action movie, when someone needs to hack into a Police intel database.
+To be completely honest though, it's probably more suited as a prop in an 80's action movie than anything else. But if you can stand the low-res graphics, you might find it interesting to just browse around the country! I've actually learned a whole lot while testing. Anyway, you can see it in action below (but please disregard the fact that two unrelated police reports shown in the video are about men masturbating in public. I'm pretty sure it's not <i>that</i> common!)
 
-It might also be somewhat inspired by the Hitchhiker's Guide to the Galaxy... Anyway, you can see it in action below.
-
-
-<b>First run (building db etc, not super exciting):</b>![](/misc/firstRun.mp4)
-
-<b>Just browsing around:</b>![](/misc/browsing.mp4)
+<b>Browsing around:</b>![](/misc/browsing.mp4)
 
 ## Prerequisites
 
-* The project is developed and tested under macOS 10.14.6 & Python 3.7.0. It might be fine to run it pretty much as-is in Linux, but to run it in Windows will definitely need some tinkering.
-* It uses a bunch of modules (weighing in at about 300MiB), installed inside a virtual environment in ./tmp/.
-* You will need an XTerm compatible terminal emulator capable of showing 256 colors, such as iTerm2 for macOS.
-* A MapBox API key, which you can get for free on mapbox.com. The program runs without it, but you won't see the map.
-* Everything is in English, except for the police reports that are in Swedish. If you know about a nice, free API for translating SE -> EN, please let me know!
+* The project is developed and tested under <b>macOS 10.14.6 & Python 3.7.0</b>. It might be fine to run it pretty much as-is in Linux, but running it in Windows will more than likely need some tinkering.
+* It uses a bunch of modules (weighing in at about <b>300MiB of disk space</b>), installed inside `SwedenInsiderDB/tmp/VirtEnv`
+* You will need an <b>XTerm</b> compatible terminal emulator capable of showing <b>256 colors (8-bit)</b> or <b>"True Color" (24-bit)</b>, such as iTerm2 for macOS. Terminal.app won't show the colors correctly in the default 24-bit mode, but you can change mode by setting the variable `colorMode` in `SwedenInsiderDB/project.py`.
+* A <b>MapBox API key</b>, which you can get for free on mapbox.com. The program runs without it, but you won't see the map.
+* Understanding of the <b>Swedish language</b>, if you want to read the police reports. Everything else is presented in English, though. If you know about a nice, free API for translating SE -> EN, please let me know!
 
 #### Recommended terminal settings:
-* Terminal size: 118 * 57
+* Terminal size: 118 * 61
 * Font: PT Mono Regular 12p (or any font that displays things correctly, you'll see what looks good)
 
 ## Usage
-Clone the repository and put your MapBox API key on line 13 of 'project.py':
+Clone the repository:
+```
+$ git clone https://gitlab.com/johsoderi/SwedenInsiderDB.git
+```
+Enter the new directory:
+```
+$ cd SwedenInsiderDB
+```
+Create a free account on https://www.mapbox.com and create an API key. Paste said key on line 13 of `SwedenInsiderDB/project.py`:
 ```
 mapBoxApiKey = "YOUR-MAPBOX-API-KEY-GOES-HERE"
 ```
-
-'cd' into the directory, make 'run.sh' executable and execute it.
+Make `SwedenInsiderDB/run.sh` executable, and execute it.
 ```
 $ chmod u+x run.sh
 $ ./run.sh
 ```
 
-This will create the dir /tmp/VirtEnv/ inside the dir from which the shell script is executed, activate the environment and then run the main script, 'project.py', which installs the necessary modules from 'requirements.txt' inside the venv, then uses data from geodata.txt combined with current info from postnummeruppror.nu to build a geolocation "database" (a pickled dictionary, really).
+This will create the dir `SwedenInsiderDB/tmp/VirtEnv/`, activate the environment and then run the main script, `SwedenInsiderDB/project.py`, which installs the necessary modules from `SwedenInsiderDB/misc/requirements.txt` inside the venv. It will then combine geolocation data from geodata.txt (freely available, but outdated and inexact) with downloaded, user-submitted data from postnummeruppror.nu (more current and precise, but not yet complete) to build a geolocation "database" (or a pickled dictionary, to be exact). This will take a few minutes (as can be seen in the video below), but is only done once.
+
+<b>First run (downloading new location data, building db, etc):</b>![](/misc/firstRun.mp4)
 
 When all things are in place, the script will pick some random place, call the API's and present you with some basic stats on a random municipality in Sweden along with a crude map and the municipality's coat of arms.
 You will also see a menu with the following options:
-* #### [G]eneral
+* #### [G]ENERAL
 An extract of the municipality's Wikipedia entry. (Data source: https://sv.wikipedia.org/w/api.php)
-* #### [P]olitics
-An overview of the results from the latest Municipal Assembly elections. The 8 largest parties on the national level are color-coded, the rest are shown in white. Red=the left/social democrats, Green=treehuggers/farmers, Blue=conservatives/neo-liberals, Yellow=Stay away (their words, not mine!). (Data source: http://api.scb.se)
-* #### [D]ating
-Let's you input the preferred sex(es) and age spans of potential partners, and bluntly lays out your statistical chance of success (well, kinda) in the municipality. Protip if you're into women over 95: In Älvkarleby, 7.1% are divorced and the rest of them are widows! (Data source: http://api.scb.se)
-* #### [C]rime
-Prints the latest public police report from the area. (Data source: https://brottsplatskartan.se/api)
+* #### [P]OLITICS
+An overview graph of the results from the latest Municipal Assembly elections. Bars for the 8 largest parties on a national level are color-coded based on their respective logos, smaller parties are aggregated into one white bar. (Data source: http://api.scb.se)
+* #### [D]ATING
+Let's you input the preferred sex(es) and age spans of your potential partners, and bluntly lays out your statistical chance of success (well, at least relative to other places) in the municipality. Pro-tip if you're into women over 95: In Älvkarleby, 7.1% are divorced and the rest of them are widows! (Data source: http://api.scb.se)
+* #### [C]RIME
+Prints the latest public police report from the area, as written. (Data source: https://brottsplatskartan.se/api)
+* #### S[U]RVEY
+Fetches parts of the "Satisfaction Index" from municipality citizen surveys, when it's available (some municipalities, like Stockholm, doesn't use the standard survey). (Data source: http://api.scb.se)
 * #### [N/S/W/E]
 Move around on the map.
-* #### Zoom [+/-]
-ENHANCE!
-* #### [R]andom
-Picks a random place.
-* #### [I]nput
+* #### ZOOM [+/-]
+Enhance! (or widen the perspective)
+* #### [R]ANDOM
+Shows a random place.
+* #### [I]NPUT
 Search for Town / Municipality / County / Postal code / Latitude + Longitude.
-* #### [E]xit
+* #### E[X]IT
 Quits the application.
 
 ## Built With
 
-* [img_term](https://github.com/JonnoFTW/img_term) - Jonathan Mackenzie's 'img-term.py' converts the images to ANSI color codes. Thanks for sharing it, those ANSI graphics are just so incredibly satisfying :)
-#### For a complete list of dependencies, please see /misc/requirements.txt.
+* [img_term](https://github.com/JonnoFTW/img_term) - Jonathan Mackenzie's 'img-term.py' converts the images to ANSI color codes. Thanks for sharing it, those ANSI graphics are just beautiful :)
+#### For a list of dependencies, please see /misc/requirements.txt.
 
 ### API:s
 * [Brottsplatskartan](https://brottsplatskartan.se/) - Offers a free API for police reports.
 * [MapBox: Static Images API](https://docs.mapbox.com/help/glossary/static-images-api/) - Spits out an image of a map (50.000 free requests per month!).
 * [Wikipedia](https://en.wikipedia.org/) - Gives us an extract of municipality Wikipedia pages, coats of arms, area and population data.
-* [SCB: Statistikdatabasen](http://www.statistikdatabasen.scb.se/) - A true goldmine of Swedish statistics! Used in the Dating and Politics sections.
+* [SCB: Statistikdatabasen](http://www.statistikdatabasen.scb.se/) - A true goldmine of Swedish statistics! Used in the Dating, Politics and Survey sections, and for annual income info.
 * [Postnummeruppror: Insamling](https://insamling.postnummeruppror.nu/nightly/samples-with-coordinates.osm.xml) - User submitted geo-data, because postal codes are not public information (for some strange reason).
 
 ## Author
