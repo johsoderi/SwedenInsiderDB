@@ -9,8 +9,9 @@
 # Font: PT Mono Regular 12p, Line spacing: 0,929
 # Declare as XTerm-256color. Display ANSI colors.
 
-#----/ API KEYS /-----------------------------------------------------------------------------------------------#
+#----/ SETTINGS /-----------------------------------------------------------------------------------------------#
 mapBoxApiKey = "pk.eyJ1Ijoiam9oc29kZXJpIiwiYSI6ImNrYXBnZ3VkazAzdXMycXQ1d2NjbTdyZ2QifQ.y1Vwj5eHXKHrtfPx53ctdw"
+colorMode = 24 # 8 or 24, default is 24.
 # The above API key is just an example and won't work, but you can get one for free over at mapbox.com!
 #---------------------------------------------------------------------------------------------------------------#
 
@@ -28,8 +29,9 @@ def senBlirAlltSvart():                                                   # Clea
 def ln (newLines=1):                                # ln() prints 1 new line. ln(3) prints 3.
     print("\n" * newLines, end = "")
 def mv(row, col):                                                          # Move text cursor
-    print(f"\33[{row};{col}H",end="")
-    return ""
+    stri = f"\33[{row};{col}H"
+    print(stri, end="")
+    return stri
 #----/ Color & Style /-----------------------------------------------------------------------
 # For a great overview of ANSI escape sequences, see:
 # https://stackoverflow.com/a/33206814/4329563
@@ -40,14 +42,22 @@ bBlk, bRed, bGrn, bYel, bBlu, bMag, bCya, bWht = \
 e+'40m',e+'41m',e+'42m',e+'43m',e+'44m',e+'45m',e+'46m',e+'47m'            # Background color
 b, nb, i, ni, u, nu, bl, nbl = \
 e+'1m',e+'22m', e+'3m', e+'23m', e+'4m',e+'24m', e+'5m', e+'25m'
-o = ForangeBdarkgray = e+"38;5;166;48;5;233m"
-p = y = FyellowBdarkgray = e+"38;5;184;48;5;233m"
 # A function for more flexible coloring:
 def co (fg="", bg=""):
     fg="184" if not fg else str(fg)
     bg="233" if not bg else str(bg)
     return "\33[38;5;"+fg+";48;5;"+bg+"m"
 alloff = e+'0m'                                                         # Reset color & style
+# Project specific color codes:
+bgc = 52 # Current section indicator color
+dUp = f"\33[38;5;{bgc}m\33[48;2;9;97;22m"
+lUp = f"\33[48;5;{bgc}m\33[38;2;9;97;22m"
+da = f"\33[38;5;{bgc}m\33[48;5;{bgc}m"
+l = f"\33[38;2;9;97;22m\33[48;2;9;97;22m"
+od = f"\33[38;5;166;48;5;{bgc}m"
+yd= f"\33[38;5;184;48;5;{bgc}m"
+o = ForangeBdarkgray = e+"38;5;166;48;5;233m"
+p = y = FyellowBdarkgray = e+"38;5;184;48;5;233m"
 #####| END STYLING CODE |####################################################################
 
 
@@ -314,7 +324,7 @@ class Image:
     # It converts images into ANSI color codes.
     # https://github.com/JonnoFTW/img_term
     def __init__(self, name, width):
-        self.colorBits = "24"
+        self.colorBits = str(colorMode)
         self.name = name
         self.width = str(width)
         self.result = ""
@@ -404,6 +414,18 @@ class Draw:
         print(f"MEAN SEK{economy.salaryMean}K")
         mv(27,3)
         print(f"MEDIAN SEK{economy.salaryMedian}K")
+        if menu.section.lower() == "g": self.highlightSection(f"{od}G{yd}ENERAL{da}▀▀", "0")
+        if menu.section.lower() == "p": self.highlightSection(f"{od}P{yd}OLITICS{da}▀", "12")
+        if menu.section.lower() == "d": self.highlightSection(f"{od}D{yd}ATING{da}▀▀▀", "23")
+        if menu.section.lower() == "c": self.highlightSection(f"{od}C{yd}RIME{da}▀▀▀▀", "34")
+        if menu.section.lower() == "u": self.highlightSection(f"{yd}S{od}U{yd}RVEY{da}▀▀▀", "45")
+        if menu.section.lower() == "r": self.highlightSection(f"{od}R{yd}ANDOM{da}▀▀▀", "78")
+        if menu.section.lower() == "i": self.highlightSection(f"{od}I{yd}NPUT{da}▀▀▀▀", "89")
+
+    def highlightSection (self, name, hLoc):
+        btnTop = f"{mv(31,hLoc)}{l}▀{lUp}"+"▀"*10+f"{l}▀{y}{mv(32,hLoc)}{l}▀{da}▀"
+        btnBtm = f"{l}▀{y}{mv(33,hLoc)}{l}▀{dUp}"+"▀"*10+f"{l}▀{y}"
+        print(btnTop+name+btnBtm)
 
     def displayCursive(self, text):
         # This method shows the name of the municipality in large, friendly letters on the top of the screen. I made the
@@ -431,6 +453,8 @@ class Menu:
     global newLoc
     def __init__(self):
         self.menuChoice = ""
+        self.section = ""
+
     def getch(self):
         fd = sys.stdin.fileno()
         old_settings = termios.tcgetattr(fd)
@@ -457,6 +481,7 @@ class Menu:
             draw.drawFrame()
             mv(35,0)
             print(textwrap.fill(wiki.text, 110), y)
+            self.section = "g"
             menu.menu()
         else:
             placeData['lat'] = float(newLoc['lat'])
@@ -496,12 +521,19 @@ class Menu:
         print(f"{o}I{y}NPUT")
         mv(32,102)
         print(f"{y}E{o}X{y}IT")
-
+        if self.section.lower() == "g": draw.highlightSection(f"{od}G{yd}ENERAL{da}▀▀", "0")
+        if self.section.lower() == "p": draw.highlightSection(f"{od}P{yd}OLITICS{da}▀", "12")
+        if self.section.lower() == "d": draw.highlightSection(f"{od}D{yd}ATING{da}▀▀▀", "23")
+        if self.section.lower() == "c": draw.highlightSection(f"{od}C{yd}RIME{da}▀▀▀▀", "34")
+        if self.section.lower() == "u": draw.highlightSection(f"{yd}S{od}U{yd}RVEY{da}▀▀▀", "45")
+        if self.section.lower() == "i": draw.highlightSection(f"{od}I{yd}NPUT{da}▀▀▀▀", "89")
         mv(60,0)
         print(" ")
+        self.menuChoice = self.getch()
+        if self.menuChoice is not "":
+            self.section = self.menuChoice
 
         # GENERAL
-        self.menuChoice = self.getch()
         if self.menuChoice == "G" or self.menuChoice == "g":
             draw.drawFrame()
             mv(35,0)
@@ -604,6 +636,7 @@ class Menu:
         if self.menuChoice == "R" or self.menuChoice == "r":
             zoomLevel = 2
             draw.drawFrame()
+            self.section = "g"
             print(mv(35,0) + "Fetching random place...")
             placeData = bigData.gibRandom()
             map.update()
@@ -694,7 +727,7 @@ class Crimes(GeneralApi):
             self.cont = self.cont.replace("<strong>", b)
             self.cont = self.cont.replace("</strong>", nb)
             self.time = "\33[33m" + json_response["data"][0]["pubdate_iso8601"][:10] + " " + \
-                        json_response["data"][0]["pubdate_iso8601"][11:16] + p 
+                        json_response["data"][0]["pubdate_iso8601"][11:16] + p
         except:
             self.desc = "The police in " + placeData['municipality'] + " haven't reported anything lately!"
             self.cont = ""
@@ -773,7 +806,7 @@ class Economy:
                         {"code":"Alder","selection":{"filter":"vs:Ålder4gr","values":["20-64"]}}, \
                         {"code":"ContentsCode","selection":{"filter":"item","values":["000001ON"]}}, \
                         {"code":"Tid","selection":{"filter":"item","values":["2018"]}}],"response":{"format":"json"}}
-        with ease(2, "API response error"):    
+        with ease(2, "API response error"):
             resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/HE/HE0110/HE0110A/NetInk02",data=json.dumps(medianPayload))
             # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
             data = resp.text.encode().decode("utf-8-sig")
@@ -790,7 +823,7 @@ class Economy:
                         {"code":"Alder","selection":{"filter":"vs:Ålder4gr","values":["20-64"]}}, \
                         {"code":"ContentsCode","selection":{"filter":"item","values":["000001OR"]}}, \
                         {"code":"Tid","selection":{"filter":"item","values":["2018"]}}],"response":{"format":"json"}}
-        with ease(2, "API response error"):    
+        with ease(2, "API response error"):
             resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/HE/HE0110/HE0110A/NetInk02",data=json.dumps(meanPayload))
             # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
             data = resp.text.encode().decode("utf-8-sig")
@@ -809,7 +842,7 @@ class Politics:
         payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07+BaraEjAggr","values":[placeData['muniCode']]}},\
                   {"code":"ContentsCode","selection":{"filter":"item","values":["ME0104B2"]}},{"code":"Tid",\
                    "selection":{"filter": "item","values":["2018"]}}],"response":{"format":"json"}}
-        with ease(2, "API response error"):    
+        with ease(2, "API response error"):
             resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=json.dumps(payload))
             # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
             data = resp.text.encode().decode("utf-8-sig")
@@ -828,7 +861,7 @@ class Politics:
             parties["Övriga"] = float(data["data"][8]["values"][0])
             logos = {}
             logos["Moderaterna"] = ["111", "19", "(M) "]
-            logos["Centerpartiet"] = ["231", "29", "(C) "] 
+            logos["Centerpartiet"] = ["231", "29", "(C) "]
             logos["Liberalerna"] = ["26",  "231","(L) "]
             logos["Kristdemokraterna"] = ["231", "26", "(KD)"]
             logos["Miljöpartiet"] = ["184", "34", "(MP)"]
@@ -839,11 +872,11 @@ class Politics:
             descr = {}
             descr["Moderaterna"] = "Moderate Party [Liberal conservatism]"
             descr["Centerpartiet"] = "Centre Party [Liberalism, Agrarianism]"
-            descr["Liberalerna"] = "Liberals [Liberalism, Social liberalism]" 
+            descr["Liberalerna"] = "Liberals [Liberalism, Social liberalism]"
             descr["Kristdemokraterna"] = "Christian Democrats [Christian democracy]"
             descr["Miljöpartiet"] = "Green Party [Green politics]"
             descr["Socialdemokraterna"] = "Swedish Social Democratic Party [Social democracy]"
-            descr["Vänsterpartiet"] = "Left Party [Socialism, Feminist politics]" 
+            descr["Vänsterpartiet"] = "Left Party [Socialism, Feminist politics]"
             descr["Sverigedemokraterna"] = "Sweden Democrats [Social conservatism, Nationalism]"
             descr["Övriga"] = "Others"
             name = [None] * 9
@@ -880,7 +913,7 @@ class Politics:
             mv(36,0)
             politicsStr = o + "Something went wrong while fetching data from statistikdatabasen.scb.se.\n\n"+p
         return politicsStr
-    
+
 class CitizenSurvey:
     def __init__(self, place):
         self.update()
@@ -898,7 +931,7 @@ class CitizenSurvey:
                 "Fr A5:3", "Fr A6:1", "Fr A6:2", "Fr A6:3", "Fr A6:4", "Fr A6:5" ]}},
                 {"code":"ContentsCode","selection":{"filter":"item","values":["000000WO"]}},
                 {"code":"Tid","selection":{"filter":"item","values":[str(year)]}}],"response":{"format":"json"}}
-            with ease(2, "API response error"):    
+            with ease(2, "API response error"):
                 resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0003/MedborgarenA",data=json.dumps(citizenSurveyPayload))
                 # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
                 data = resp.text.encode().decode("utf-8-sig")
@@ -946,7 +979,7 @@ class CitizenSurvey:
                        + f"There might be a local variant, try searching for:" \
                        + f"\"{placeData['municipality']}s kommun medborgarundersökning\" on the web."
         return surveyText
-   
+
 class Dating:
     def __init__(self):
         pass
@@ -1055,6 +1088,7 @@ class Search:
     def searchKey(self, key, text):
         global placeData
         draw.drawFrame()
+        menu.section = ""
         mv(35,0)
         term = input(f"{p}{text}: ")
         print("Searching...")
@@ -1069,20 +1103,24 @@ class Search:
             economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
             coatImg = Image(name="tmp/coat.png", width=32)
+            menu.section = "g"
             draw.drawFrame()
             mv(35,0)
             print(textwrap.fill(wiki.text, 110), y)
             menu.menu()
         else:
+            draw.drawFrame()
+            mv(35,0)
             print("Found nothing.")
 
     def searchLoLa(self):
         global placeData
         draw.drawFrame()
+        menu.section = ""
         mv(35,0)
-        lat = input("{p}Latitude: ")
+        lat = input(f"{p}Latitude: ")
         lat = lat.rstrip()
-        lon = input("{p}Longitude: ")
+        lon = input(f"{p}Longitude: ")
         lon = lon.rstrip()
         print("Searching...")
         term = {'lat':float(lat), 'lon':float(lon)}
@@ -1096,11 +1134,14 @@ class Search:
             economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
             coatImg = Image(name="tmp/coat.png", width=32)
+            menu.section = "g"
             draw.drawFrame()
             mv(35,0)
             print(textwrap.fill(wiki.text, 110), y)
             menu.menu()
         else:
+            draw.drawFrame()
+            mv(35,0)
             print("Found nothing.")
 
 venv = VirtualEnvironment()
@@ -1146,6 +1187,8 @@ citizenSurvey = CitizenSurvey(placeData)
 search = Search(placeData)
 menu = Menu()
 draw.drawFrame()
+
 mv(35,0)
 print(textwrap.fill(wiki.text, 110), p)
+menu.section = "g"
 menu.menu()

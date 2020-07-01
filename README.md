@@ -31,7 +31,7 @@ Enter the new directory:
 ```
 $ cd SwedenInsiderDB
 ```
-Create a free account on https://www.mapbox.com and create an API key. Paste said key on line 13 of `SwedenInsiderDB/project.py`:
+Create an account on https://www.mapbox.com and create an API key ("Access token"). Paste said key on line 13 of `SwedenInsiderDB/project.py`:
 ```
 mapBoxApiKey = "YOUR-MAPBOX-API-KEY-GOES-HERE"
 ```
