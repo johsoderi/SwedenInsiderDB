@@ -6,7 +6,7 @@ This is a project I started working on during the Python beginner course "Progra
 The intention was to provide an information platform for people inclined to relocate inside of Sweden, and for foreigners who plan to move here.
 It aims to collect information about a place from different sources and present them in a neat way, giving the user a basic overview of a place they might be interested in.
 
-To be completely honest though, it's probably more suited as a prop in an 80's action movie than anything else. But if you can stand the low-res graphics, you might find it interesting to just browse around the country! I've actually learned a whole lot while testing. Anyway, you can see it in action below (but please disregard the fact that two unrelated police reports shown in the video are about men masturbating in public. I'm pretty sure it's not <i>that</i> common!)
+To be completely honest though, it's probably more suited as a prop in an 80's action movie than anything else. But if you can stand the low-res graphics, you might find it interesting to just browse around the country! I've actually learned a whole lot while testing. Anyway, you can see it in action below (~~but please disregard the fact that two unrelated police reports shown in the video are about men masturbating in public. I'm pretty sure it's not <i>that</i> common!~~ You see? Not a single one in the new example vid!)
 
 <b>Browsing around:</b>![](/misc/browsing.mp4)
 
