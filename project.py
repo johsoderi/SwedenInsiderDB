@@ -591,7 +591,7 @@ class Menu:
             print(f"{y}")
             self.menu()
         if self.menuChoice == "-":
-            if zoomLevel > 0:
+            if zoomLevel > 1:
                 mv(35,0)
                 print("Widening perspective...")
                 zoomLevel -= zoomStep
