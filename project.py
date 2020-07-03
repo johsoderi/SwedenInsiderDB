@@ -1086,6 +1086,7 @@ class Search:
         else: print("Cancelled.")
 
     def searchKey(self, key, text):
+        global zoomLevel
         global placeData
         draw.drawFrame()
         menu.section = ""
@@ -1115,6 +1116,7 @@ class Search:
 
     def searchLoLa(self):
         global placeData
+        global zoomLevel
         draw.drawFrame()
         menu.section = ""
         mv(35,0)
