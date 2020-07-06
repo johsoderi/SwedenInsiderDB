@@ -10,9 +10,10 @@
 # Declare as XTerm-256color. Display ANSI colors.
 
 #----/ SETTINGS /-----------------------------------------------------------------------------------------------#
-mapBoxApiKey = "pk.eyJ1Ijoiam9oc29kZXJpIiwiYSI6ImNrYXBnZ3VkazAzdXMycXQ1d2NjbTdyZ2QifQ.y1Vwj5eHXKHrtfPx53ctdw"
-colorMode = 24 # 8 or 24, default is 24.
-# The above API key is just an example and won't work, but you can get one for free over at mapbox.com!
+colorMode = 24 # 8 (8-bit, 256 colors) or 24 (24-bit, True Color), default is 24.
+debugLevel = 0 # 0: Debug off, 1: Critical exceptions, 2: All exceptions. See class "ContextManager".
+mapBoxApiKey = "MAPBOX-API-KEY-GOES-HERE"
+# Alternatively, create the file SwedenInsiderDB/apikey.txt and put the key as the first line.
 #---------------------------------------------------------------------------------------------------------------#
 
 
@@ -103,7 +104,7 @@ class ContextManager:
     3:  with ease(2,"I know about the f*****g exception, capeesh? /Tony"):
             something = fuggedaboutit '''
     def __init__(self, dLev=1, comm="N/A"):
-        self.debugLevel = 2
+        self.debugLevel = debugLevel
         #self.log = "/path/to/log"
         self.log = None
         self.contextComment,self.dangerLevel,self.ct, self.ex = comm, dLev, 0, False
@@ -678,12 +679,17 @@ class GeneralApi:
 class Maps(GeneralApi):
     global zoomLevel
     global placeData
-    def __init__(self, width, height, key, fileName):
+    global mapBoxApiKey
+    def __init__(self, width, height, blabla, fileName):
         self.width = width
         self.height = height
-        self.mapBoxApiKey = key
         self.mapFileName = fileName
         self.indicator = "https%3A%2F%2Fqr.ax%2Fm537"
+        with ease(2, "apikey.txt not found, using local variable."):
+            with open(globPath+"apikey.txt", "r") as apikeyfile:
+                self.mapBoxApiKey = apikeyfile.readlines()[0].rstrip()
+        if ease.ex:
+            self.mapBoxApiKey = mapBoxApiKey
         self.update()
     def update(self):
         self.urlList = [
@@ -1145,9 +1151,6 @@ class Search:
             draw.drawFrame()
             mv(35,0)
             print("Found nothing.")
-
-venv = VirtualEnvironment()
-print(venv.install_dependencies())
 
 from datetime import datetime
 from operator import itemgetter
