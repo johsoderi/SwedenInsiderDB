@@ -10,10 +10,10 @@
 # Declare as XTerm-256color. Display ANSI colors.
 
 #----/ SETTINGS /-----------------------------------------------------------------------------------------------#
-colorMode = 24 # 8 (8-bit, 256 colors) or 24 (24-bit, True Color), default is 24.
-debugLevel = 0 # 0: Debug off, 1: Critical exceptions, 2: All exceptions. See class "ContextManager".
-mapBoxApiKey = "MAPBOX-API-KEY-GOES-HERE"
-# Alternatively, create the file SwedenInsiderDB/apikey.txt and put the key as the first line.
+colorMode = 24 # 8 (8-bit, 256 colors) or 24 (24-bit, True Color). Default: 24
+debugLevel = 2 # 0: Debug off, 1: Critical exceptions, 2: All exceptions. See class "ContextManager". Default: 2
+mapBoxApiKey = "MAPBOX-API-KEY-GOES-HERE" # Alternatively, create file apikey.txt and put api key as first line.
+defaultZoomLevel = 2 # Possible values: 1 - 22. Default: 2
 #---------------------------------------------------------------------------------------------------------------#
 
 
@@ -635,7 +635,7 @@ class Menu:
 
         # RANDOM PLACE
         if self.menuChoice == "R" or self.menuChoice == "r":
-            zoomLevel = 2
+            zoomLevel = defaultZoomLevel
             draw.drawFrame()
             self.section = "g"
             print(mv(35,0) + "Fetching random place...")
@@ -680,7 +680,7 @@ class Maps(GeneralApi):
     global zoomLevel
     global placeData
     global mapBoxApiKey
-    def __init__(self, width, height, blabla, fileName):
+    def __init__(self, width, height, fileName):
         self.width = width
         self.height = height
         self.mapFileName = fileName
@@ -801,7 +801,7 @@ class Wikipedia(GeneralApi):
         self.getStuff(coatImgUrl, "tmp/coat.png")
 
 class Economy:
-    def __init__(self, place):
+    def __init__(self):
         self.update()
     def update(self):
         self.salaryMedian = self.getSalaryMedian()
@@ -842,7 +842,7 @@ class Economy:
         return salaryMean
 
 class Politics:
-    def __init__(self, place):
+    def __init__(self):
         self.text = self.getPartyList()
     def getPartyList(self):
         payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07+BaraEjAggr","values":[placeData['muniCode']]}},\
@@ -921,7 +921,7 @@ class Politics:
         return politicsStr
 
 class CitizenSurvey:
-    def __init__(self, place):
+    def __init__(self):
         self.update()
     def update(self):
         self.text = self.getCitizenSurvey()
@@ -1077,7 +1077,7 @@ class Dating:
             print(f"{o}Something went wrong fetching data from statistikdatabasen.scb.se\n\n{alloff}")
 
 class Search:
-    def __init__(self, place):
+    def __init__(self):
         pass
     def type(self):
         mv(35,0)
@@ -1103,7 +1103,7 @@ class Search:
         newPlaceData = bigData.findByKey(key, term)
         if newPlaceData:
             placeData = newPlaceData
-            zoomLevel = 2
+            zoomLevel = defaultZoomLevel
             map.update()
             mv(35,0)
             wiki.update()
@@ -1135,7 +1135,7 @@ class Search:
         newPlaceData = bigData.gibClosest(term)
         if newPlaceData:
             placeData = newPlaceData
-            zoomLevel = 2
+            zoomLevel = defaultZoomLevel
             map.update()
             mv(35,0)
             wiki.update()
@@ -1171,14 +1171,14 @@ import pickle
 import subprocess
 import tty, termios
 
-zoomLevel = 2
+zoomLevel = defaultZoomLevel
 ease = ContextManager()
 bigData = GibData()
 placeData = bigData.gibRandom()
-economy = Economy(placeData)
+economy = Economy()
 draw = Draw()
 wiki = Wikipedia()
-map = Maps(300, 200, mapBoxApiKey, "tmp/map.jpg")
+map = Maps(300, 200, "tmp/map.jpg")
 
 mapImg = Image(name="tmp/map.jpg", width=118)
 coatImg = Image(name="tmp/coat.png", width=32)
@@ -1187,13 +1187,12 @@ menuImg = Image(name="data/meny.png", width=117)
 
 latestCrime = Crimes()
 dating = Dating()
-politics = Politics(placeData)
-citizenSurvey = CitizenSurvey(placeData)
-search = Search(placeData)
+politics = Politics()
+citizenSurvey = CitizenSurvey()
+search = Search()
 menu = Menu()
-draw.drawFrame()
 
-mv(35,0)
-print(textwrap.fill(wiki.text, 110), p)
+draw.drawFrame()
+print(mv(35,0) + textwrap.fill(wiki.text, 110), p)
 menu.section = "g"
 menu.menu()
