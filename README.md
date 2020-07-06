@@ -31,11 +31,11 @@ Enter the new directory:
 ```
 $ cd SwedenInsiderDB
 ```
-Create an account on https://www.mapbox.com and create an API key ("Access token"). Paste said key on line 13 of `SwedenInsiderDB/project.py`:
+Create an account on https://www.mapbox.com and create an API key ("Access token"). Paste said key on line 15 of `SwedenInsiderDB/project.py`:
 ```
-mapBoxApiKey = "YOUR-MAPBOX-API-KEY-GOES-HERE"
+mapBoxApiKey = "MAPBOX-API-KEY-GOES-HERE"
 ```
-Make `SwedenInsiderDB/run.sh` executable, and execute it.
+Make `SwedenInsiderDB/run.sh` executable, then execute it:
 ```
 $ chmod u+x run.sh
 $ ./run.sh
