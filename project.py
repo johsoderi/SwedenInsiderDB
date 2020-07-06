@@ -20,19 +20,7 @@ defaultZoomLevel = 2 # Possible values: 1 - 22. Default: 2
 #####| BEGIN STYLING CODE |##################################################################
 #  This is a template I made for ANSI escape code stuff.                                    #
 #----/ Imports /-----------------------------------------------------------------------------
-import os
-import platform
-#----/ Functions /---------------------------------------------------------------------------
-def senBlirAlltSvart():                                                   # Clears the screen
-    if (os.name == "posix"): os.system("clear")
-    elif (platform.system() == "Windows"): os.system("cls")# I'll keep this in here, although
-    else: pass                                                   # this script is POSIX only.
-def ln (newLines=1):                                # ln() prints 1 new line. ln(3) prints 3.
-    print("\n" * newLines, end = "")
-def mv(row, col):                                                          # Move text cursor
-    stri = f"\33[{row};{col}H"
-    print(stri, end="")
-    return stri
+import os, platform
 #----/ Color & Style /-----------------------------------------------------------------------
 # For a great overview of ANSI escape sequences, see:
 # https://stackoverflow.com/a/33206814/4329563
@@ -43,11 +31,6 @@ bBlk, bRed, bGrn, bYel, bBlu, bMag, bCya, bWht = \
 e+'40m',e+'41m',e+'42m',e+'43m',e+'44m',e+'45m',e+'46m',e+'47m'            # Background color
 b, nb, i, ni, u, nu, bl, nbl = \
 e+'1m',e+'22m', e+'3m', e+'23m', e+'4m',e+'24m', e+'5m', e+'25m'
-# A function for more flexible coloring:
-def co (fg="", bg=""):
-    fg="184" if not fg else str(fg)
-    bg="233" if not bg else str(bg)
-    return "\33[38;5;"+fg+";48;5;"+bg+"m"
 alloff = e+'0m'                                                         # Reset color & style
 # Project specific color codes:
 bgc = 52 # Current section indicator color
@@ -59,6 +42,21 @@ od = f"\33[38;5;166;48;5;{bgc}m"
 yd= f"\33[38;5;184;48;5;{bgc}m"
 o = ForangeBdarkgray = e+"38;5;166;48;5;233m"
 p = y = FyellowBdarkgray = e+"38;5;184;48;5;233m"
+#----/ Functions /---------------------------------------------------------------------------
+def senBlirAlltSvart():                                                   # Clears the screen
+    if (os.name == "posix"): os.system("clear")
+    elif (platform.system() == "Windows"): os.system("cls")# I'll keep this in here, although
+    else: pass                                             # this script is POSIX only.
+def ln (newLines=1):                                # ln() prints 1 new line. ln(3) prints 3.
+    print("\n" * newLines, end = "")
+def mv(row, col):                                                          # Move text cursor
+    stri = f"\33[{row};{col}H"
+    print(stri, end="")
+    return stri
+def co (fg="", bg=""):                                               # More flexible coloring
+    fg="184" if not fg else str(fg)
+    bg="233" if not bg else str(bg)
+    return "\33[38;5;"+fg+";48;5;"+bg+"m"
 #####| END STYLING CODE |####################################################################
 
 
@@ -66,24 +64,21 @@ globPath = (os.path.dirname(__file__) + "/")
 
 class VirtualEnvironment:
     def __init__(self):
-        global globPath
-        self.path = globPath
         self.result = ""
         self.showOutput = ""
-        self.showOutput = "&> /dev/null" # To show pip install output, comment this line out.
+        #self.showOutput = "&> /dev/null" # To hide pip install output, uncomment this line.
     def install_dependencies(self):
         # The modules installed by this function were previously installed in a virtual environment,
         # and with the command 'pip freeze > ~/requirements.txt', I got the file containing all
         # dependencies, which is used here by 'pip install' to get them in the newly created virtualenv.
         print("\nInstalling necessary modules in the virtual environment...")
         try:
-            self.result = os.system("pip install -r \"" + self.path + "misc/requirements.txt\"" + self.showOutput)
+            self.result = os.system("pip install -r \"" + globPath + "misc/requirements.txt\"" + self.showOutput)
             self.result = "Done.\n"
         except:
             self.result = "\nAn error occured during installation!\n" + self.result
             print(self.result)
-            sys.exit()
-        return self.result
+            exit()
 
 class ContextManager:
     ''' This is my debugger/context manager. Development = obvious exceptions, and
@@ -140,9 +135,7 @@ class GibData:
     def __init__(self):
         self.lat = 0.0
         self.long = 0.0
-        mv(0,0)
-        print((" " * 118) * 57)
-        mv(0,0)
+        senBlirAlltSvart()
         try:
             print("Loading geolocation database...")
             with open(globPath + 'tmp/geodata.db', 'rb') as f:
@@ -165,7 +158,7 @@ class GibData:
 
     def gibRandom(self):
         placeData = []
-        randPlace = random.randrange(1, len(self.database))
+        randPlace = randrange(1, len(self.database))
         place = self.database[randPlace]
         placeData = {
             'postalCode': place["postalCode"],
@@ -195,11 +188,11 @@ class GibData:
 
     def fetchUpprorData(self):
         geoUrl = "https://insamling.postnummeruppror.nu/nightly/samples-with-coordinates.osm.xml"
-        geoPath = venv.path + "tmp/pnu.xml"
-        print("Checking geocoding data: "+venv.path+"tmp/pnu.xml")
+        geoPath = globPath + "tmp/pnu.xml"
+        print("Checking geocoding data: "+globPath+"tmp/pnu.xml")
         dlGeo = False
         try:
-            geoModDateStr = subprocess.check_output("stat -t %c " + geoPath + " 2>/dev/null | cut -f4 -d'\"'", shell=True).decode().rstrip()
+            geoModDateStr = check_output("stat -t %c " + geoPath + " 2>/dev/null | cut -f4 -d'\"'", shell=True).decode().rstrip()
             geoModDate = datetime.strptime(geoModDateStr, '%c')
             geoFileAge = (datetime.now() - geoModDate).days
             if geoFileAge > 7:
@@ -210,23 +203,23 @@ class GibData:
             dlGeo = True
         if dlGeo:
             start = datetime.now()
-            os.system("(wget -O " + geoPath + " " + geoUrl + " &> "+venv.path+"tmp/processoutput &) &> /dev/null")
+            os.system("(wget -O " + geoPath + " " + geoUrl + " &> "+globPath+"tmp/processoutput &) &> /dev/null")
             # Should find a cleaner way for the above, but haven't yet managed to pipe realtime wget output to a var w/o printing to screen...
-            time.sleep(0.5)
+            sleep(0.5)
             geoSize = ""
             while geoSize == "":
-                with open(venv.path+"tmp/processoutput", "r") as p:
+                with open(globPath+"tmp/processoutput", "r") as p:
                     lines = p.readlines()
                 try:
                     geoSize = lines[4].split("(")[1].split(")")[0]
                 except:
                     mv(5,0)
                     print("Downloading geocoding data [0K/??M] Time elapsed: "+str(datetime.now()-start)[0:7]+"\n"+geoUrl+" --> "+"./tmp/pnu.xml")
-                    time.sleep(0.5)
+                    sleep(0.5)
             current = ""
             processAlive = 1
             while processAlive > 0:
-                with open(venv.path+"tmp/processoutput", "r") as p:
+                with open(globPath+"tmp/processoutput", "r") as p:
                     lines = p.readlines()
                 try:
                     progressKb = lines[-1].split(".")[0].replace(" ", "")
@@ -235,16 +228,16 @@ class GibData:
                 progress = progressKb+"/"+geoSize if progressKb else "0K/??M"
                 mv(5,0)
                 print("Downloading geocoding data ["+progress+"] Time elapsed: "+str(datetime.now()-start)[0:7]+"\n"+geoUrl+" --> "+"./tmp/pnu.xml")
-                time.sleep(0.1)
-                processAlive = int(subprocess.check_output("ps -e | grep [w]get | wc -l", shell=True).decode())
-            os.system("rm "+venv.path+"tmp/processoutput")
+                sleep(0.1)
+                processAlive = int(check_output("ps -e | grep [w]get | wc -l", shell=True).decode())
+            os.system("rm "+globPath+"tmp/processoutput")
         else:
             print("Geocoding data up to date!")
         return self.processUpprorData()
 
     def processUpprorData(self):
         self.upprorList = []
-        tree = ET.parse(venv.path+'tmp/pnu.xml')
+        tree = ET.parse(globPath+'tmp/pnu.xml')
         root = tree.getroot()
         upprorSize = len(root)
         i = 0
@@ -287,7 +280,7 @@ class GibData:
         return upprorData
 
     def makeDatabase(self):
-        path = venv.path+"data/geodata.txt"
+        path = globPath+"data/geodata.txt"
         with open(path, "r") as datafile:
             size = str(sum(1 for line in datafile))
             datafile.seek(0)
@@ -442,11 +435,11 @@ class Menu:
         self.section = ""
 
     def getch(self):
-        fd = sys.stdin.fileno()
+        fd = stdin.fileno()
         old_settings = termios.tcgetattr(fd)
         try:
-            tty.setraw(fd)
-            ch = sys.stdin.read(1)
+            setraw(fd)
+            ch = stdin.read(1)
         finally:
             termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
         return ch
@@ -466,7 +459,7 @@ class Menu:
             coatImg = Image(name="tmp/coat.png", width=32)
             draw.drawFrame()
             mv(35,0)
-            print(textwrap.fill(wiki.text, 110), y)
+            print(fill(wiki.text, 110), y)
             self.section = "g"
             menu.menu()
         else:
@@ -524,7 +517,7 @@ class Menu:
             draw.drawFrame()
             mv(35,0)
             wiki.update()
-            print(textwrap.fill(wiki.text, 110))
+            print(fill(wiki.text, 110))
             print(f"{y}")
             self.menu()
 
@@ -558,7 +551,7 @@ class Menu:
         if self.menuChoice == "P" or self.menuChoice == "p":
             draw.drawFrame()
             mv(35,0)
-            print("Fetching election results from statistikdatabasen.scb.se...")
+            print("Fetching election results from statistikdatabasen.scb.se...                     ")
             mv(35,0)
             print(politics.getPartyList())
             print(f"{y}")
@@ -567,8 +560,8 @@ class Menu:
         # ZOOM +/-
         if self.menuChoice == "+":
             if zoomLevel < 22:
-                mv(35,0)
-                print("Enhancing...")
+                draw.drawFrame()
+                print(mv(35,0) + "Enhancing...")
                 zoomLevel += zoomStep
                 map.update()
                 mapImg = Image(name="tmp/map.jpg", width=118)
@@ -578,8 +571,8 @@ class Menu:
             self.menu()
         if self.menuChoice == "-":
             if zoomLevel > 1:
-                mv(35,0)
-                print("Widening perspective...")
+                draw.drawFrame()
+                print(mv(35,0) + "Widening perspective...")
                 zoomLevel -= zoomStep
                 map.update()
                 mapImg = Image(name="tmp/map.jpg", width=118)
@@ -633,7 +626,7 @@ class Menu:
             coatImg = Image(name="tmp/coat.png", width=32)
             draw.drawFrame()
             mv(35,0)
-            print(textwrap.fill(wiki.text, 110), y)
+            print(fill(wiki.text, 110), y)
             menu.menu()
 
         # EXIT
@@ -641,7 +634,7 @@ class Menu:
             senBlirAlltSvart()
             mv(35,0)
             print(f"{y}Quitting application...", end="\33[0m\n\n")
-            sys.exit()
+            exit()
         else:
             mv(57,0)
             self.menu()
@@ -653,7 +646,7 @@ class GeneralApi:
     def __init__(self):
         pass
     def getStuff(self, url, fileName):
-        self.request = requests.Session()
+        self.request = Session()
         self.data = self.request.get(url)
         if fileName != "":
             with open(globPath + fileName, "wb") as self.f:
@@ -707,7 +700,7 @@ class Crimes(GeneralApi):
         self.url = "".join(self.urlList)
         self.fileName = ""
         self.crimeJSON = self.getStuff(self.url, self.fileName)
-        json_response = json.loads(self.crimeJSON)
+        json_response = loads(self.crimeJSON)
         try:
             self.desc = p + json_response["data"][0]["description"]
             self.cont = json_response["data"][0]["content"]
@@ -724,7 +717,7 @@ class Crimes(GeneralApi):
             self.cont = ""
             self.time = "N/A"
         self.text = p + "Latest police report from the area: " + self.time + "\n" \
-                    + textwrap.fill(self.desc, 110) + "\n" + textwrap.fill(self.cont, 110)
+                    + fill(self.desc, 110) + "\n" + fill(self.cont, 110)
 
 class Wikipedia(GeneralApi):
     def __init__(self):
@@ -751,19 +744,19 @@ class Wikipedia(GeneralApi):
                 notFound = False
             else:
                 ext = ",_Sweden"
-                time.sleep(0.2)
-        wikiTextDict = json.loads(wikiText)
+                sleep(0.2)
+        wikiTextDict = loads(wikiText)
         with ease: self.text = list(wikiTextDict["query"]["pages"].values())[0]["extract"]
         if ease.ex: self.text = "N/A"
         wikiEntityUrl = "https://en.wikipedia.org/w/api.php?action=query&prop=pageprops&titles="\
                         + municipality + "_Municipality" + ext + "&format=json"
         wikiEntityJson = self.getStuff(wikiEntityUrl, fileName)
-        wikiEntityDict = json.loads(wikiEntityJson)
+        wikiEntityDict = loads(wikiEntityJson)
         with ease:
             wikiEntity = list(wikiEntityDict["query"]["pages"].values())[0]["pageprops"]["wikibase_item"]
             wikiDataUrl = "https://www.wikidata.org/wiki/Special:EntityData/" + wikiEntity + ".json"
             wikiDataJson = self.getStuff(wikiDataUrl, fileName)
-            wikiDataDict = json.loads(wikiDataJson)
+            wikiDataDict = loads(wikiDataJson)
         with ease:
             population = wikiDataDict["entities"][wikiEntity]["claims"]["P1082"][-1]["mainsnak"]["datavalue"]["value"]["amount"]
             self.population = round(float(population[1:]))
@@ -779,7 +772,7 @@ class Wikipedia(GeneralApi):
             coatImgGetUrlPropUrl = "https://en.wikipedia.org/w/api.php?action=query&titles=Image:"\
                                     + coatImgName + "&prop=imageinfo&iiprop=url&format=json"
             coatImgUrlPropJson = self.getStuff(coatImgGetUrlPropUrl, fileName)
-            coatImgUrlPropDict = json.loads(coatImgUrlPropJson)
+            coatImgUrlPropDict = loads(coatImgUrlPropJson)
             coatImgSvgUrl = list(coatImgUrlPropDict["query"]["pages"].values())[0]["imageinfo"][0]["url"]
             coatImgUrl = coatImgSvgUrl.replace("commons", "commons/thumb") + "/124px-" + coatImgName + ".png"
         if ease.ex: coatImgUrl = "https://qr.ax/m537"
@@ -798,7 +791,7 @@ class Economy:
                         {"code":"ContentsCode","selection":{"filter":"item","values":["000001ON"]}}, \
                         {"code":"Tid","selection":{"filter":"item","values":["2018"]}}],"response":{"format":"json"}}
         with ease(2, "API response error"):
-            resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/HE/HE0110/HE0110A/NetInk02",data=json.dumps(medianPayload))
+            resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/HE/HE0110/HE0110A/NetInk02",data=dumps(medianPayload))
             # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
             data = resp.text.encode().decode("utf-8-sig")
         with ease(2, "Error evaluating income data"):
@@ -815,7 +808,7 @@ class Economy:
                         {"code":"ContentsCode","selection":{"filter":"item","values":["000001OR"]}}, \
                         {"code":"Tid","selection":{"filter":"item","values":["2018"]}}],"response":{"format":"json"}}
         with ease(2, "API response error"):
-            resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/HE/HE0110/HE0110A/NetInk02",data=json.dumps(meanPayload))
+            resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/HE/HE0110/HE0110A/NetInk02",data=dumps(meanPayload))
             # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
             data = resp.text.encode().decode("utf-8-sig")
         with ease(2, "Error evaluating income data"):
@@ -834,7 +827,7 @@ class Politics:
                   {"code":"ContentsCode","selection":{"filter":"item","values":["ME0104B2"]}},{"code":"Tid",\
                    "selection":{"filter": "item","values":["2018"]}}],"response":{"format":"json"}}
         with ease(2, "API response error"):
-            resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=json.dumps(payload))
+            resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=dumps(payload))
             # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
             data = resp.text.encode().decode("utf-8-sig")
         with ease(2, "Error evaluating election data"):
@@ -923,7 +916,7 @@ class CitizenSurvey:
                 {"code":"ContentsCode","selection":{"filter":"item","values":["000000WO"]}},
                 {"code":"Tid","selection":{"filter":"item","values":[str(year)]}}],"response":{"format":"json"}}
             with ease(2, "API response error"):
-                resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0003/MedborgarenA",data=json.dumps(citizenSurveyPayload))
+                resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0003/MedborgarenA",data=dumps(citizenSurveyPayload))
                 # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
                 data = resp.text.encode().decode("utf-8-sig")
             with ease(2, "Error evaluating survey data"):
@@ -998,7 +991,7 @@ class Dating:
         for i in range(1,19):
             mv(i+36,7)
             print(f"{b}<-----", end="")
-            sys.stdout.flush()
+            stdout.flush()
             rightAgeOrNot = menu.getch()
             if rightAgeOrNot.lower() == "y":
                 mv(i+36,7)
@@ -1012,7 +1005,7 @@ class Dating:
                 "selection":{"filter":"agg:Ålder5år","values":agesQuery}},{"code":"Kon","selection":{"filter":"item",\
                 "values":gender}},{"code":"ContentsCode","selection":{"filter":"item","values":["BE0101N1"]}},\
                 {"code":"Tid","selection":{"filter":"item","values":["2017"]}}],"response":{"format":"json"}}
-        resp = requests.post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/BE/BE0101/BE0101A/BefolkningNy",data=json.dumps(payload))
+        resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/BE/BE0101/BE0101A/BefolkningNy",data=dumps(payload))
         # The response data is preceded with a BOM signature, so it can't be used as a dict directly. We get rid of it by encoding it
         # and then decoding it again:
         data = resp.text.encode().decode("utf-8-sig")
@@ -1043,7 +1036,7 @@ class Dating:
                 mv(55,0)
                 if i <= percentSingle:
                     currPercent = i
-                    time.sleep(0.02 + currPercent/1200)
+                    sleep(0.02 + currPercent/1200)
                     theBar = theBar + fRed + "\u2665"
                 else:
                     theBar = theBar + fYel + " "
@@ -1098,7 +1091,7 @@ class Search:
             menu.section = "g"
             draw.drawFrame()
             mv(35,0)
-            print(textwrap.fill(wiki.text, 110), y)
+            print(fill(wiki.text, 110), y)
             menu.menu()
         else:
             draw.drawFrame()
@@ -1130,33 +1123,34 @@ class Search:
             menu.section = "g"
             draw.drawFrame()
             mv(35,0)
-            print(textwrap.fill(wiki.text, 110), y)
+            print(fill(wiki.text, 110), y)
             menu.menu()
         else:
             draw.drawFrame()
             mv(35,0)
             print("Found nothing.")
 
-from datetime import datetime
-from operator import itemgetter
-from math import cos, asin, sqrt, modf, floor
-from sys import stdout
-from textwrap import dedent
+# Install any missing modules:
+VirtualEnvironment().install_dependencies()
+
+# Import modules:
 import xml.etree.ElementTree as ET
-import os.path
-import os
-import sys
-import requests
-import json
-import re
-import textwrap
-import time
-import random
-import pickle
-import subprocess
-import tty, termios
+import os, termios, pickle
+from tty import setraw
+from datetime import datetime
+from time import sleep
+from math import cos, asin, sqrt, modf, floor
+from random import randrange
+from subprocess import check_output
+from operator import itemgetter
+from sys import stdout, stdin, exit
+from textwrap import dedent, fill
+from requests import Session, post
+from json import loads, dumps
 
 zoomLevel = defaultZoomLevel
+
+# Create objects of classes:
 ease = ContextManager()
 bigData = GibData()
 placeData = bigData.gibRandom()
@@ -1164,12 +1158,6 @@ economy = Economy()
 draw = Draw()
 wiki = Wikipedia()
 map = Maps(300, 200, "tmp/map.jpg")
-
-mapImg = Image(name="tmp/map.jpg", width=118)
-coatImg = Image(name="tmp/coat.png", width=32)
-frameImg = Image(name="data/frame.png", width=25)
-menuImg = Image(name="data/meny.png", width=117)
-
 latestCrime = Crimes()
 dating = Dating()
 politics = Politics()
@@ -1177,7 +1165,14 @@ citizenSurvey = CitizenSurvey()
 search = Search()
 menu = Menu()
 
+# Convert images to ANSI escape codes:
+mapImg = Image(name="tmp/map.jpg", width=118)
+coatImg = Image(name="tmp/coat.png", width=32)
+frameImg = Image(name="data/frame.png", width=25)
+menuImg = Image(name="data/meny.png", width=117)
+
+# Draw screen and show Wikipedia entry:
 draw.drawFrame()
-print(mv(35,0) + textwrap.fill(wiki.text, 110), p)
+print(mv(35,0) + fill(wiki.text, 110), p)
 menu.section = "g"
 menu.menu()
