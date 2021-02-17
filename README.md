@@ -12,7 +12,7 @@ To be completely honest though, it's probably more suited as a prop in an 80's a
 
 ## Prerequisites
 
-* The project is developed and tested under <b>macOS 10.14.6 & Python 3.7.0</b>. It's fine to run it pretty much as-is in Linux, but running it in Windows will more than likely need some tinkering.
+* The project is developed and tested under <b>macOS 10.14.6 & Python 3.7.0</b>. It runs pretty much as-is in Linux, but running it in Windows will more than likely need some tinkering.
 * It uses a bunch of modules (weighing in at about <b>300MiB of disk space</b>), installed inside `SwedenInsiderDB/tmp/VirtEnv`
 * You will need an <b>XTerm</b> compatible terminal emulator capable of showing <b>256 colors (8-bit)</b> or <b>"True Color" (24-bit)</b>, such as iTerm2 for macOS. Terminal.app won't show the colors correctly in the default 24-bit mode, but you can change mode by setting the variable `colorMode` in `SwedenInsiderDB/project.py`.
 * A <b>MapBox API key</b>, which you can get for free on mapbox.com. The program runs without it, but you won't see the map.
