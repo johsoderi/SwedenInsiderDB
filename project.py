@@ -11,7 +11,7 @@
 
 #----/ SETTINGS /-----------------------------------------------------------------------------------------------#
 colorMode = 24 # 8 (8-bit, 256 colors) or 24 (24-bit, True Color). Default: 24
-debugLevel = 2 # 0: Debug off, 1: Critical exceptions, 2: All exceptions. See class "ContextManager". Default: 1
+debugLevel = 1 # 0: Debug off, 1: Critical exceptions, 2: All exceptions. See class "ContextManager". Default: 1
 mapBoxApiKey = "MAPBOX-API-KEY-GOES-HERE" # Alternatively, create file apikey.txt and put api key as first line.
 defaultZoomLevel = 2 # Possible values: 1 - 22. Default: 2
 #---------------------------------------------------------------------------------------------------------------#
