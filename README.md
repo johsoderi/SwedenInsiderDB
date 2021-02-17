@@ -1,4 +1,4 @@
-![example](/misc/gif.gif)
+![example](https://me.qr.ax/sidb/jokkmokk.gif)
 
 # SwedenInsiderDB
 
