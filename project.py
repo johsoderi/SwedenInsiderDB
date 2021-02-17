@@ -76,7 +76,7 @@ class VirtualEnvironment:
         # The modules installed by this function were previously installed in a virtual environment,
         # and with the command 'pip freeze > ~/requirements.txt', I got the file containing all
         # dependencies, which is used here by 'pip install' to get them in the newly created virtualenv.
-        print("\nInstalling necessary modules in the virtual environment...")
+        print("\nInstalling necessary modules in the virtual environment")
         try:
             self.result = os.system("pip install -r \"" + globPath + "misc/requirements.txt\"" + self.showOutput)
             self.result = "Done.\n"
@@ -142,11 +142,17 @@ class GibData:
         self.long = 0.0
         senBlirAlltSvart()
         try:
-            print("Loading geolocation database...")
+            print("Loading geolocation database")
             with open(globPath + 'data/geodata.db', 'rb') as f:
                 self.database = pickle.load(f)
+
+            # To make a human-readable file out of db:
+            # with open(globPath + 'data/geodata.text', "a+") as f:
+            #    for i in self.database:
+            #        f.write(str(i) + "\n")
+
         except:
-            print("Geolocation database not found, building...")
+            print("Geolocation database not found, building")
             self.upprorList = self.fetchUpprorData()
             self.database = []
             self.database = self.makeDatabase()
@@ -154,6 +160,7 @@ class GibData:
                 pickle.dump(self.database, f, pickle.HIGHEST_PROTOCOL)
 
     def distance(self, lat1, lon1, lat2, lon2):
+        # I... did not come up with this code. Quite frankly I've forgotten where I found it.
         p = 0.017453292519943295
         a = 0.5 - cos((lat2-lat1)*p)/2 + cos(lat1*p)*cos(lat2*p) * (1-cos((lon2-lon1)*p)) / 2
         return 12742 * asin(sqrt(a))
@@ -163,7 +170,9 @@ class GibData:
 
     def gibRandom(self):
         placeData = []
-        randPlace = randrange(1, len(self.database))
+        #randPlace = randrange(1, len(self.database))
+        # Or fake random:
+        randPlace = 12535 # Vännäsby
         place = self.database[randPlace]
         placeData = {
             'postalCode': place["postalCode"],
@@ -201,10 +210,10 @@ class GibData:
             geoModDate = datetime.strptime(geoModDateStr, '%c')
             geoFileAge = (datetime.now() - geoModDate).days
             if geoFileAge > 7:
-                print("Geocoding data is " + str(geoFileAge) + " day(s) old. Starting download...")
+                print("Geocoding data is " + str(geoFileAge) + " day(s) old. Starting download")
                 dlGeo = True
         except:
-            print("Geocoding data not found. Starting download...")
+            print("Geocoding data not found. Starting download")
             dlGeo = True
         if dlGeo:
             start = datetime.now()
@@ -474,7 +483,7 @@ class Menu:
             mapImg = Image(name="tmp/map.jpg", width=118)
             draw.drawFrame()
             mv(35,0)
-            print("Nothing new here...", y)
+            print("Nothing new here", y)
         print(f"{y}")
         self.menu()
 
@@ -522,7 +531,7 @@ class Menu:
             draw.drawFrame()
             mv(35,0)
             wiki.update()
-            for i in range(35,80):
+            for i in range(35,60):
                 mv(i,0)
                 print(" " * 110)
             mv(35,0)
@@ -542,7 +551,9 @@ class Menu:
         if self.menuChoice == "C" or self.menuChoice == "c":
             draw.drawFrame()
             mv(35,0)
+            print("Getting police reports                                                          ")
             latestCrime.update()
+            mv(35,0)
             print(latestCrime.text)
             print(f"{y}")
             self.menu()
@@ -551,7 +562,9 @@ class Menu:
         if self.menuChoice == "U" or self.menuChoice == "u":
             draw.drawFrame()
             mv(35,0)
+            print("Getting citizen survey data                                                     ")
             citizenSurvey.update()
+            mv(35,0)
             print(citizenSurvey.text)
             print(f"{y}")
             self.menu()
@@ -560,7 +573,7 @@ class Menu:
         if self.menuChoice == "P" or self.menuChoice == "p":
             draw.drawFrame()
             mv(35,0)
-            print("Fetching election results from statistikdatabasen.scb.se...                     ")
+            print("Getting election results                                                        ")
             mv(35,0)
             print(politics.getPartyList())
             print(f"{y}")
@@ -570,7 +583,7 @@ class Menu:
         if self.menuChoice == "+":
             if zoomLevel < 22:
                 draw.drawFrame()
-                print(mv(35,0) + "Enhancing...")
+                print(mv(35,0) + "Enhancing")
                 zoomLevel += zoomStep
                 map.update()
                 mapImg = Image(name="tmp/map.jpg", width=118)
@@ -581,7 +594,7 @@ class Menu:
         if self.menuChoice == "-":
             if zoomLevel > 1:
                 draw.drawFrame()
-                print(mv(35,0) + "Widening perspective...")
+                print(mv(35,0) + "Widening perspective")
                 zoomLevel -= zoomStep
                 map.update()
                 mapImg = Image(name="tmp/map.jpg", width=118)
@@ -593,22 +606,22 @@ class Menu:
         # N/S/W/E
         if self.menuChoice == "N" or self.menuChoice == "n":
             draw.drawFrame()
-            print(mv(35,0) + "Going North...")
+            print(mv(35,0) + "Going North")
             newLoc = {'lat':float(placeData['lat'] + (moveStep/3)), 'lon':float(placeData['lon'])}
             self.hasMoved(newLoc)
         if self.menuChoice == "S" or self.menuChoice == "s":
             draw.drawFrame()
-            print(mv(35,0) + "Going South...")
+            print(mv(35,0) + "Going South")
             newLoc = {'lat':float(placeData['lat'] - (moveStep/3)), 'lon':float(placeData['lon'])}
             self.hasMoved(newLoc)
         if self.menuChoice == "W" or self.menuChoice == "w":
             draw.drawFrame()
-            print(mv(35,0) + "Going West...")
+            print(mv(35,0) + "Going West")
             newLoc = {'lat':float(placeData['lat']), 'lon':float(placeData['lon'] - (moveStep/2))}
             self.hasMoved(newLoc)
         if self.menuChoice == "E" or self.menuChoice == "e":
             draw.drawFrame()
-            print(mv(35,0) + "Going East...")
+            print(mv(35,0) + "Going East")
             newLoc = {'lat':float(placeData['lat']), 'lon':float(placeData['lon'] + (moveStep/2))}
             self.hasMoved(newLoc)
 
@@ -646,7 +659,7 @@ class Menu:
         if self.menuChoice == "X" or self.menuChoice == "x":
             senBlirAlltSvart()
             mv(35,0)
-            print(f"{y}Quitting application...", end="\33[0m\n\n")
+            print(f"{y}Quitting application", end="\33[0m\n\n")
             exit()
         else:
             mv(57,0)
@@ -742,7 +755,8 @@ class Crimes(GeneralApi):
             self.distance = "N/A"
         self.engLines = self.engContent.splitlines()
         self.text = p + "Latest police report from the area: " + self.time + " in " + self.location + " (" + str(self.distance) + "Km from current location)\n\n"
-        self.text += fill(self.engTitle, 117) + "\n"
+        #self.text += fill(self.engTitle, 117) + "\n"
+        self.text += self.engTitle + "\n"
         for line in self.engLines:
             self.text += fill(line, 117, replace_whitespace=False) + "\n"
 
@@ -1098,28 +1112,29 @@ class Search:
         print(f"{p}Do you want to search for {o}T{y}own (Postort), " \
             + f"{o}M{y}unicipality (Kommun), {o}C{y}ounty (Län), {o}P{y}ostcode (Postnummer) or {o}L{y}ong+Lat?")
         searchType = menu.getch()
-        if searchType.lower() == "t": self.searchKey("postalTown","Postort/Town")
-        elif searchType.lower() == "m": self.searchKey("municipality","Kommun/Municipality")
-        elif searchType.lower() == "c": self.searchKey("county","Län/County")
-        elif searchType.lower() == "p": self.searchKey("postalCode","Postnummer/Post code")
+        if searchType.lower() == "t": self.searchKey("postalTown","Town/Postort")
+        elif searchType.lower() == "m": self.searchKey("municipality","Municipality/Kommun")
+        elif searchType.lower() == "c": self.searchKey("county","County/Län")
+        elif searchType.lower() == "p": self.searchKey("postalCode","Post code/Postnummer")
         elif searchType.lower() == "l": self.searchLoLa()
         else: print("Cancelled.")
 
     def searchKey(self, key, text):
         global zoomLevel
         global placeData
-        draw.drawFrame()
+        #draw.drawFrame()
         menu.section = ""
-        mv(35,0)
+        #mv(37,0)
         term = input(f"{p}{text}: ")
-        print("Searching...")
+        print("Searching")
         term = term.rstrip().replace(" ", "") if key == "postalCode" else term.rstrip()
         newPlaceData = bigData.findByKey(key, term)
         if newPlaceData:
             placeData = newPlaceData
+            print(y+"Found "+o+placeData['postalTown']+", "+placeData['municipality']+", "+placeData['county']+y)
             zoomLevel = defaultZoomLevel
             map.update()
-            mv(35,0)
+            #mv(38,0)
             wiki.update()
             economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
@@ -1137,21 +1152,22 @@ class Search:
     def searchLoLa(self):
         global placeData
         global zoomLevel
-        draw.drawFrame()
+        #draw.drawFrame()
         menu.section = ""
-        mv(35,0)
+        #mv(35,0)
         lat = input(f"{p}Latitude: ")
         lat = lat.rstrip()
         lon = input(f"{p}Longitude: ")
         lon = lon.rstrip()
-        print("Searching...")
+        print("Searching")
         term = {'lat':float(lat), 'lon':float(lon)}
         newPlaceData = bigData.gibClosest(term)
         if newPlaceData:
             placeData = newPlaceData
+            print(y+"Found "+o+placeData['postalTown']+", "+placeData['municipality']+", "+placeData['county']+y)
             zoomLevel = defaultZoomLevel
             map.update()
-            mv(35,0)
+            #mv(35,0)
             wiki.update()
             economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
@@ -1187,10 +1203,10 @@ from googletrans import Translator
 
 zoomLevel = defaultZoomLevel
 
-# Create objects of classes:
+# Create objects:
 ease = ContextManager()
 bigData = GibData()
-placeData = bigData.gibRandom()
+placeData = bigData.findByKey("postalCode", "11130")
 economy = Economy()
 draw = Draw()
 wiki = Wikipedia()
