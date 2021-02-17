@@ -54,7 +54,7 @@ An overview graph of the results from the latest Municipal Assembly elections. B
 * #### [D]ATING
 Let's you input the preferred sex(es) and age spans of your potential partners, and bluntly lays out your statistical chance of success (well, at least relative to other places) in the municipality. Pro-tip if you're into women over 95: In Älvkarleby, 7.1% are divorced and the rest of them are widows! (Data source: http://api.scb.se)
 * #### [C]RIME
-Prints the latest public police report from the area, as written. (Data source: https://brottsplatskartan.se/api)
+Prints the latest public police report from the area, translated into English using the googletrans module. Now calculates the distance between the current location and the report coordinates (Data source: https://brottsplatskartan.se/api)
 * #### S[U]RVEY
 Fetches parts of the "Satisfaction Index" from municipality citizen surveys, when it's available (some municipalities, like Stockholm, doesn't use the standard survey). (Data source: http://api.scb.se)
 * #### [N/S/W/E]
@@ -78,7 +78,8 @@ Quits the application.
 * [MapBox: Static Images API](https://docs.mapbox.com/help/glossary/static-images-api/) - Spits out an image of a map (50.000 free requests per month!).
 * [Wikipedia](https://en.wikipedia.org/) - Gives us an extract of municipality Wikipedia pages, coats of arms, area and population data.
 * [SCB: Statistikdatabasen](http://www.statistikdatabasen.scb.se/) - A true goldmine of Swedish statistics! Used in the Dating, Politics and Survey sections, and for annual income info.
-* [Postnummeruppror: Insamling](https://insamling.postnummeruppror.nu/nightly/samples-with-coordinates.osm.xml) - User submitted geo-data, because postal codes are not public information (for some strange reason).
+* [Google Translate](https://cloud.google.com/translate) - Used by the googletrans module for translation of the latest police report.
+* ~~[Postnummeruppror: Insamling](https://insamling.postnummeruppror.nu/nightly/samples-with-coordinates.osm.xml) - User submitted geo-data, because postal codes are not public information (for some strange reason).~~ The site seems to be have been down for a while, so the db will not update unless I find another solution. The latest build is now included (geodata.db).
 
 ## Author
 
