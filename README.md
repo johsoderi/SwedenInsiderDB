@@ -16,7 +16,7 @@ To be completely honest though, it's probably more suited as a prop in an 80's a
 * It uses a bunch of modules (weighing in at about <b>300MiB of disk space</b>), installed inside `SwedenInsiderDB/tmp/VirtEnv`
 * You will need an <b>XTerm</b> compatible terminal emulator capable of showing <b>256 colors (8-bit)</b> or <b>"True Color" (24-bit)</b>, such as iTerm2 for macOS. Terminal.app won't show the colors correctly in the default 24-bit mode, but you can change mode by setting the variable `colorMode` in `SwedenInsiderDB/project.py`.
 * A <b>MapBox API key</b>, which you can get for free on mapbox.com. The program runs without it, but you won't see the map.
-* Understanding of the <b>Swedish language</b>, if you want to read the police reports. Everything else is presented in English, though. If you know about a nice, free API for translating SE -> EN, please let me know!
+* ~~Understanding of the <b>Swedish language</b>, if you want to read the police reports. Everything else is presented in English, though. If you know about a nice, free API for translating SE -> EN, please let me know!~~ The reports are now translated using the googletrans module.
 
 #### Recommended terminal settings:
 * Terminal size: 118 * 61
