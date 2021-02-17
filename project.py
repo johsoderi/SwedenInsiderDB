@@ -145,7 +145,6 @@ class GibData:
             print("Loading geolocation database")
             with open(globPath + 'data/geodata.db', 'rb') as f:
                 self.database = pickle.load(f)
-
             # To make a human-readable file out of db:
             # with open(globPath + 'data/geodata.text', "a+") as f:
             #    for i in self.database:
@@ -170,9 +169,7 @@ class GibData:
 
     def gibRandom(self):
         placeData = []
-        #randPlace = randrange(1, len(self.database))
-        # Or fake random:
-        randPlace = 12535 # Vännäsby
+        randPlace = randrange(1, len(self.database))
         place = self.database[randPlace]
         placeData = {
             'postalCode': place["postalCode"],
@@ -382,7 +379,7 @@ class Draw:
         global zoomLevel
         global menuChoice
         senBlirAlltSvart() # This just clears the screen, as defined in the styling template at the beginning of the script.
-        print("\33[38;48;5;233m" + "          "*1000) # An ugly way of painting the screen in the color I want it.
+        print("\33[38;48;5;233m" + "          "*1000) # An ugly way of painting the screen in the color I want.
         mv(0,0) # Another styling function, used as a cleaner way to print positional ANSI codes.
         self.displayCursive(placeData['postalTown'])
         mapImg.display(xloc=26, yloc=10, cropL=30, cropR=30, cropT=10, cropB=10)
@@ -755,13 +752,9 @@ class Crimes(GeneralApi):
             self.distance = "N/A"
         self.engLines = self.engContent.splitlines()
         self.text = p + "Latest police report from the area: " + self.time + " in " + self.location + " (" + str(self.distance) + "Km from current location)\n\n"
-        #self.text += fill(self.engTitle, 117) + "\n"
         self.text += self.engTitle + "\n"
         for line in self.engLines:
             self.text += fill(line, 117, replace_whitespace=False) + "\n"
-
-
-
 
 class Wikipedia(GeneralApi):
     def __init__(self):
@@ -972,7 +965,6 @@ class CitizenSurvey:
                 year=year-1
             else:
                 noResult = False
-
         surveyText = f"{o}The citizens of " + placeData["municipality"] + f" answered the following questions about their municipality in {year}:{y}\n\n"
         questions = [
             "How pleased are you in general with the municipality as a place to live in?",
@@ -1083,12 +1075,9 @@ class Dating:
                 if i <= percentSingle:
                     currPercent = i
                     sleep(0.02 + currPercent/1200)
-                    #theBar = theBar + fRed + "\u2665"
                     theBar = theBar + rb + "\u2665"
                 else:
-                    #theBar = theBar + fYel + " "
                     theBar = theBar + nb + gb + "\u2665" + fYel
-                #loveBar = y + b + "[" + nb + theBar + (" " * (100-i)) + y + b + "]"
                 loveBar = y + b + "[" + b + theBar + (nb + gb + "\u2665" * (100-i)) + y + b + "]"
                 mv(37,0)
                 print(f"{b}{y}{currPercent:02d}% {nb}{loveBar}{b}")
@@ -1097,7 +1086,6 @@ class Dating:
             print(f"{b}{y}Single: {nb}{g}{str(single)}\n")
             print(f"{b}{y}Divorced: {nb}{g}{str(divorced)}\n")
             print(f"{b}{y}Widows/Widowers: {nb}{g}{str(widow)}\n")
-
             print(alloff)
         except:
             draw.drawFrame()
@@ -1122,9 +1110,7 @@ class Search:
     def searchKey(self, key, text):
         global zoomLevel
         global placeData
-        #draw.drawFrame()
         menu.section = ""
-        #mv(37,0)
         term = input(f"{p}{text}: ")
         print("Searching")
         term = term.rstrip().replace(" ", "") if key == "postalCode" else term.rstrip()
@@ -1134,7 +1120,6 @@ class Search:
             print(y+"Found "+o+placeData['postalTown']+", "+placeData['municipality']+", "+placeData['county']+y)
             zoomLevel = defaultZoomLevel
             map.update()
-            #mv(38,0)
             wiki.update()
             economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
@@ -1152,9 +1137,7 @@ class Search:
     def searchLoLa(self):
         global placeData
         global zoomLevel
-        #draw.drawFrame()
         menu.section = ""
-        #mv(35,0)
         lat = input(f"{p}Latitude: ")
         lat = lat.rstrip()
         lon = input(f"{p}Longitude: ")
@@ -1167,7 +1150,6 @@ class Search:
             print(y+"Found "+o+placeData['postalTown']+", "+placeData['municipality']+", "+placeData['county']+y)
             zoomLevel = defaultZoomLevel
             map.update()
-            #mv(35,0)
             wiki.update()
             economy.update()
             mapImg = Image(name="tmp/map.jpg", width=118)
