@@ -45,7 +45,7 @@ This will create the dir `SwedenInsiderDB/tmp/VirtEnv/`, activate the environmen
 
 Since the demise of postnummeruppror.nu, the above no longer happens and a static db found inside the `data` directory will be used instead. This means that any land surveying data and postal code changes made after 2020-07-06 won't make it into the db. On the plus side though, the first run no longer takes ages to execute!
 
-<b>First run (downloading new location data, building db, etc):</b>![](/misc/firstRun.mp4)
+<b>First run (downloading new location data, building db, etc):</b>![](https://me.qr.ax/sidb/firstrun.mp4)
 
 When all things are in place, the script will call the API's and present you with some basic stats on Stockholm, Sweden along with a crude map and the municipality's coat of arms.
 You will also see a menu with the following options:
