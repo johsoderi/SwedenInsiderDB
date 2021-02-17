@@ -11,7 +11,7 @@
 
 #----/ SETTINGS /-----------------------------------------------------------------------------------------------#
 colorMode = 24 # 8 (8-bit, 256 colors) or 24 (24-bit, True Color). Default: 24
-debugLevel = 2 # 0: Debug off, 1: Critical exceptions, 2: All exceptions. See class "ContextManager". Default: 2
+debugLevel = 2 # 0: Debug off, 1: Critical exceptions, 2: All exceptions. See class "ContextManager". Default: 1
 mapBoxApiKey = "MAPBOX-API-KEY-GOES-HERE" # Alternatively, create file apikey.txt and put api key as first line.
 defaultZoomLevel = 2 # Possible values: 1 - 22. Default: 2
 #---------------------------------------------------------------------------------------------------------------#
@@ -42,6 +42,11 @@ od = f"\33[38;5;166;48;5;{bgc}m"
 yd= f"\33[38;5;184;48;5;{bgc}m"
 o = ForangeBdarkgray = e+"38;5;166;48;5;233m"
 p = y = FyellowBdarkgray = e+"38;5;184;48;5;233m"
+g = FgreenBdarkgray = e+"38;5;34;48;5;233m"
+gr = FgrayBdarkgray = e+"38;5;249;48;5;233m"
+r = FredBdarkgray = e+"38;5;160;48;5;233m"
+gb = FgrayBblack = e+"38;5;238;48;5;232m"
+rb = FredBblack = e+"38;5;124;48;5;232m"
 #----/ Functions /---------------------------------------------------------------------------
 def senBlirAlltSvart():                                                   # Clears the screen
     if (os.name == "posix"): os.system("clear")
@@ -138,14 +143,14 @@ class GibData:
         senBlirAlltSvart()
         try:
             print("Loading geolocation database...")
-            with open(globPath + 'tmp/geodata.db', 'rb') as f:
+            with open(globPath + 'data/geodata.db', 'rb') as f:
                 self.database = pickle.load(f)
         except:
             print("Geolocation database not found, building...")
             self.upprorList = self.fetchUpprorData()
             self.database = []
             self.database = self.makeDatabase()
-            with open(globPath + 'tmp/geodata.db', 'wb') as f:
+            with open(globPath + 'data/geodata.db', 'wb') as f:
                 pickle.dump(self.database, f, pickle.HIGHEST_PROTOCOL)
 
     def distance(self, lat1, lon1, lat2, lon2):
@@ -517,6 +522,10 @@ class Menu:
             draw.drawFrame()
             mv(35,0)
             wiki.update()
+            for i in range(35,80):
+                mv(i,0)
+                print(" " * 110)
+            mv(35,0)
             print(fill(wiki.text, 110))
             print(f"{y}")
             self.menu()
@@ -616,12 +625,16 @@ class Menu:
             zoomLevel = defaultZoomLevel
             draw.drawFrame()
             self.section = "g"
-            print(mv(35,0) + "Fetching random place...")
+            mv(35,0)
+            print("Looking for a random place")
             placeData = bigData.gibRandom()
+            print(y+"Found "+o+placeData['postalTown']+", "+placeData['municipality']+", "+placeData['county']+y)
+            print("Getting map data")
             map.update()
-            mv(36,0)
             wiki.update()
+            print("Getting income data")
             economy.update()
+            print("Converting images")
             mapImg = Image(name="tmp/map.jpg", width=118)
             coatImg = Image(name="tmp/coat.png", width=32)
             draw.drawFrame()
@@ -688,10 +701,8 @@ class Maps(GeneralApi):
         self.getStuff(url, self.mapFileName)
 
 class Crimes(GeneralApi):
-    # This class takes the current coordinates to get the latest police report from a 5km radius.
-    # The response is html code which was annoying at first (I didn't want to drag yet another module into this),
-    # but then I realized I could use the tags for my own formatting! I ended up showing everything pretty much
-    # the same, but the possibility is there :)
+    # This class takes the current coordinates to get the latest police report from the area.
+    # The response html code is a bit mangled by Google Translate, hence the mess below.
     # https://brottsplatskartan.se/api/eventsNearby?lat=59.32&lng=18.06
     def __init__(self):
         self.update()
@@ -701,37 +712,55 @@ class Crimes(GeneralApi):
         self.fileName = ""
         self.crimeJSON = self.getStuff(self.url, self.fileName)
         json_response = loads(self.crimeJSON)
-        try:
-            self.desc = p + json_response["data"][0]["description"]
-            self.cont = json_response["data"][0]["content"]
-            self.cont = self.cont.replace("<br>", "\n")
-            self.cont = self.cont.replace("<br />", "\n")
-            self.cont = self.cont.replace("<p>", p)
-            self.cont = self.cont.replace("</p>", p)
-            self.cont = self.cont.replace("<strong>", b)
-            self.cont = self.cont.replace("</strong>", nb)
+        with ease(2, "Exeption thrown if no police report is found"):
+            self.location = json_response["data"][0]["title_location"]
+            self.lat = json_response["data"][0]["lat"]
+            self.lon = json_response["data"][0]["lng"]
+            self.distance = round(float(bigData.distance(self.lat, self.lon, placeData['lat'], placeData['lon'])))
+            self.sweTitle = json_response["data"][0]["description"]
+            self.engTitle = r + translator.translate(self.sweTitle, src='sv', dest='en').text + nb + gr
+            self.sweContent = json_response["data"][0]["content"]
+            self.engContent = translator.translate(self.sweContent, src='sv', dest='en').text
+            self.engContent = self.engContent.replace("<br>", "\n")
+            self.engContent = self.engContent.replace(" <br /> ", "\n")
+            self.engContent = self.engContent.replace(" <br />", "\n")
+            self.engContent = self.engContent.replace("<br /> ", "\n")
+            self.engContent = self.engContent.replace("<p> ", "\n")
+            self.engContent = self.engContent.replace(" </p>", "")
+            self.engContent = self.engContent.replace(" <strong> ", b)
+            self.engContent = self.engContent.replace("<strong> ", b)
+            self.engContent = self.engContent.replace(" </strong> ", nb + ' ')
+            self.engContent = self.engContent.replace(" </strong>", nb + ' ')
+            self.engContent = self.engContent.replace("</strong> ", nb + ' ')
             self.time = "\33[33m" + json_response["data"][0]["pubdate_iso8601"][:10] + " " + \
                         json_response["data"][0]["pubdate_iso8601"][11:16] + p
-        except:
-            self.desc = "The police in " + placeData['municipality'] + " haven't reported anything lately!"
-            self.cont = ""
+        if ease.ex:
+            self.engTitle = "The police in " + placeData['municipality'] + " haven't reported anything lately!"
+            self.engContent = ""
             self.time = "N/A"
-        self.text = p + "Latest police report from the area: " + self.time + "\n" \
-                    + fill(self.desc, 110) + "\n" + fill(self.cont, 110)
+            self.location = "N/A"
+            self.distance = "N/A"
+        self.engLines = self.engContent.splitlines()
+        self.text = p + "Latest police report from the area: " + self.time + " in " + self.location + " (" + str(self.distance) + "Km from current location)\n\n"
+        self.text += fill(self.engTitle, 117) + "\n"
+        for line in self.engLines:
+            self.text += fill(line, 117, replace_whitespace=False) + "\n"
+
+
+
 
 class Wikipedia(GeneralApi):
     def __init__(self):
         self.update()
     def update(self):
-        print("Fetching data...")
-        mv(35,0)
-        # So far, I've found only one city pretentious enough to internationalize the title of their Wikipedia
+        # So far, I've only found one municipality pretentious enough to anglicize the title of their Wikipedia
         # page, causing all API calls to English Wikipedia using the Swedish name to return garbage. While this
-        # might seem entirely appropriate, it is the second largest city in the country and excluding it from
-        # this application might cause some fish-smelling dude named Glenn to choke on his herring just as he's
+        # seems entirely appropriate to me, it is the second largest city in the country and excluding it from
+        # this application might cause some fish-smelling dork named Glenn to choke on his herring just as he's
         # reaching the punchline of some hilarious dad-joke. We wouldn't want that to happen, so the next line
-        # of code is dedicated to you, Glenn.
+        # of code is dedicated to you, Glenn. You're welcome.
         municipality = "Gothenburg" if placeData['municipality'] == "Göteborg" else placeData['municipality']
+        print("Getting wiki data")
         fileName = ""
         global ext
         ext = ""
@@ -757,16 +786,20 @@ class Wikipedia(GeneralApi):
             wikiDataUrl = "https://www.wikidata.org/wiki/Special:EntityData/" + wikiEntity + ".json"
             wikiDataJson = self.getStuff(wikiDataUrl, fileName)
             wikiDataDict = loads(wikiDataJson)
+        print("Getting population data")
         with ease:
             population = wikiDataDict["entities"][wikiEntity]["claims"]["P1082"][-1]["mainsnak"]["datavalue"]["value"]["amount"]
             self.population = round(float(population[1:]))
         if ease.ex: self.population = "N/A"
+        print("Getting area data")
         with ease:
             area = wikiDataDict["entities"][wikiEntity]["claims"]["P2046"][0]["mainsnak"]["datavalue"]["value"]["amount"]
             self.area = round(float(area[1:]))
         if ease.ex: self.area = "N/A"
+        print("Calculating population density")
         with ease: self.popDensity = round(self.population / self.area)
         if ease.ex: self.popDensity = "N/A"
+        print("Getting coat of arms")
         with ease:
             coatImgName = wikiDataDict["entities"][wikiEntity]["claims"]["P94"][0]["mainsnak"]["datavalue"]["value"]
             coatImgGetUrlPropUrl = "https://en.wikipedia.org/w/api.php?action=query&titles=Image:"\
@@ -924,7 +957,6 @@ class CitizenSurvey:
             if str( data["data"][0]["values"][0] ) == "..":
                 year=year-1
             else:
-                #print(data)
                 noResult = False
 
         surveyText = f"{o}The citizens of " + placeData["municipality"] + f" answered the following questions about their municipality in {year}:{y}\n\n"
@@ -990,16 +1022,16 @@ class Dating:
             print(ages[item])
         for i in range(1,19):
             mv(i+36,7)
-            print(f"{b}<-----", end="")
+            print(f"{b}{y}<-----", end="")
             stdout.flush()
             rightAgeOrNot = menu.getch()
             if rightAgeOrNot.lower() == "y":
                 mv(i+36,7)
-                print(f"{b}\33[32m<-----", end=alloff)
+                print(f"{b}{g}<-----", end=alloff)
                 agesQuery.append(ages[i-1])
             else:
                 mv(i+36,7)
-                print(f"{b}\33[31m<-----", end=alloff)
+                print(f"{b}{r}<-----", end=alloff)
         payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07","values":[placeData['muniCode']]}},\
                 {"code":"Civilstand","selection":{"filter":"item","values":["OG","G","SK","ÄNKL"]}},{"code":"Alder",\
                 "selection":{"filter":"agg:Ålder5år","values":agesQuery}},{"code":"Kon","selection":{"filter":"item",\
@@ -1037,17 +1069,21 @@ class Dating:
                 if i <= percentSingle:
                     currPercent = i
                     sleep(0.02 + currPercent/1200)
-                    theBar = theBar + fRed + "\u2665"
+                    #theBar = theBar + fRed + "\u2665"
+                    theBar = theBar + rb + "\u2665"
                 else:
-                    theBar = theBar + fYel + " "
-                loveBar = y + b + "[" + nb + theBar + (" " * (100-i)) + y + b + "]"
+                    #theBar = theBar + fYel + " "
+                    theBar = theBar + nb + gb + "\u2665" + fYel
+                #loveBar = y + b + "[" + nb + theBar + (" " * (100-i)) + y + b + "]"
+                loveBar = y + b + "[" + b + theBar + (nb + gb + "\u2665" * (100-i)) + y + b + "]"
                 mv(37,0)
                 print(f"{b}{y}{currPercent:02d}% {nb}{loveBar}{b}")
             mv(39,0)
-            print(f"{b}{y}Single: {nb}{fRed}{str(single)}\n")
             print(f"{b}{y}Married: {nb}{fRed}{str(married)}\n")
-            print(f"{b}{y}Divorced: {nb}{fRed}{str(divorced)}\n")
-            print(f"{b}{y}Widows/Widowers: {nb}{fRed}{str(widow)}\n")
+            print(f"{b}{y}Single: {nb}{g}{str(single)}\n")
+            print(f"{b}{y}Divorced: {nb}{g}{str(divorced)}\n")
+            print(f"{b}{y}Widows/Widowers: {nb}{g}{str(widow)}\n")
+
             print(alloff)
         except:
             draw.drawFrame()
@@ -1147,6 +1183,7 @@ from sys import stdout, stdin, exit
 from textwrap import dedent, fill
 from requests import Session, post
 from json import loads, dumps
+from googletrans import Translator
 
 zoomLevel = defaultZoomLevel
 
@@ -1158,6 +1195,7 @@ economy = Economy()
 draw = Draw()
 wiki = Wikipedia()
 map = Maps(300, 200, "tmp/map.jpg")
+translator = Translator()
 latestCrime = Crimes()
 dating = Dating()
 politics = Politics()
