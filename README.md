@@ -83,7 +83,7 @@ Quits the application.
 * [Wikipedia](https://en.wikipedia.org/) - Gives us an extract of municipality Wikipedia pages, coats of arms, area and population data.
 * [SCB: Statistikdatabasen](http://www.statistikdatabasen.scb.se/) - A true goldmine of Swedish statistics! Used in the Dating, Politics and Citizen survey sections, as well as for annual income info.
 * [Google Translate](https://cloud.google.com/translate) - Used by the googletrans module for translation of the latest police report.
-* ~~[Postnummeruppror: Insamling](https://insamling.postnummeruppror.nu/nightly/samples-with-coordinates.osm.xml) - User submitted geo-data, because postal codes are not public information (for some strange reason).~~ The site seems to be have been down for a while, so the db will not update unless I find another solution. The last version is therefor included in the repo (`data/geodata.db`).
+* ~~[Postnummeruppror: Insamling](https://insamling.postnummeruppror.nu/nightly/samples-with-coordinates.osm.xml) - User submitted geo-data, because postal codes are not public information (for some strange reason).~~ The site seems to be have been down for a while, so the db will not update unless I implement another solution. A db file containing the last data is therefor included in the repo (`data/geodata.db`).
 
 ## Author
 
