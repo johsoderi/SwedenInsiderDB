@@ -43,7 +43,9 @@ $ ./run.sh
 
 This will create the dir `SwedenInsiderDB/tmp/VirtEnv/`, activate the environment and then run the main script, `SwedenInsiderDB/project.py`, which installs the necessary modules from `SwedenInsiderDB/misc/requirements.txt` inside the venv. ~~It will then combine geolocation data from geodata.txt (freely available, but outdated and inexact) with downloaded, user-submitted data from postnummeruppror.nu (more current and precise, but not yet complete) to build a geolocation "database" (or a pickled dictionary, to be exact). This will take a few minutes (as can be seen in the video below), but is only done once.~~
 
-Since the demise of postnummeruppror.nu, the above no longer happens and a static db found inside the `data` directory will be used instead. This means that any land surveying data and postal code changes made after 2020-07-06 won't make it into the db. On the plus side though, the first run no longer takes ages to execute!
+Since the demise of postnummeruppror.nu, the above no longer happens and a static db found inside the `data` directory will be used instead. This means that any land surveying data and postal code changes made after 2020-07-06 won't make it into the db. On the plus side, the first run no longer takes ages to execute!
+
+If anyone is interested in the last file I downloaded from postnummeruppror, I made it available [here](https://me.qr.ax/sidb/samples-with-coordinates.osm.xml) (35.6MB).
 
 <b>First run (downloading new location data, building db, etc):</b>![](https://me.qr.ax/sidb/firstrun.mp4)
 
