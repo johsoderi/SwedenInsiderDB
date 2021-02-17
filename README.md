@@ -19,7 +19,7 @@ To be completely honest though, it's probably more suited as a prop in an 80's a
 * ~~Understanding of the <b>Swedish language</b>, if you want to read the police reports. Everything else is presented in English, though. If you know about a nice, free API for translating SE -> EN, please let me know!~~ The reports are now translated using the googletrans module.
 
 #### Recommended terminal settings:
-* Terminal size: 118 * 61
+* Terminal size: 118 * 82
 * Font: PT Mono Regular 12p (or any font that displays things correctly, you'll see what looks good)
 
 ## Usage
