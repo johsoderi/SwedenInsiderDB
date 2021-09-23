@@ -520,7 +520,7 @@ class Menu:
         mv(60,0)
         print(" ")
         self.menuChoice = self.getch()
-        if self.menuChoice is not "":
+        if self.menuChoice != "":
             self.section = self.menuChoice
 
         # GENERAL
@@ -669,8 +669,9 @@ class GeneralApi:
     def __init__(self):
         pass
     def getStuff(self, url, fileName):
+        self.headers = {"User-Agent": "SwedenInsiderDB/0.3 (https://gitlab.com/johsoderi/SwedenInsiderDB; j@qr.ax) Requests/2.26.0"}
         self.request = Session()
-        self.data = self.request.get(url)
+        self.data = self.request.get(url, headers=self.headers)
         if fileName != "":
             with open(globPath + fileName, "wb") as self.f:
                 self.f.write(self.data.content)
