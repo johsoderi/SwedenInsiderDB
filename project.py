@@ -86,13 +86,11 @@ class VirtualEnvironment:
             exit()
 
 class ContextManager:
-    ''' This is my debugger/context manager. Development = obvious exceptions, and
-    I hate how messy the code looks with try/except clauses everywhere. With this
-    class you can simply add "with ease:" before any line you suspect to misbehave.
-    You can choose to print all exceptions to the terminal, or to append them to a
-    log file. An instance of this class can be called with "dangerLevel"
-    (1: Critical, 2: Trivial) and a "contextComment".
-    The "self.debugLevel" setting takes a value between 0-2:
+    '''
+    This is my debugger/context manager. With this class you can simply add "with ease:" before any line
+    you suspect to misbehave. You can choose to print all exceptions to the terminal, or to append them
+    to a log file. An instance of this class can be called with "dangerLevel" (1: Critical, 2: Trivial)
+    and a "contextComment". The "self.debugLevel" setting takes a value between 0-2:
     0: Debug off, 1: Critical exceptions, 2: All exceptions
     Examples:
     0:  ease = ContextManager()
@@ -102,7 +100,8 @@ class ContextManager:
     2:  with ease(1,"If this function ever breaks, call the president asap!"):
             NuclearTimeMachineCodeGenerator = 423542062354 ** "A 1989 Ford Fiesta"
     3:  with ease(2,"I know about the f*****g exception, capeesh? /Tony"):
-            something = fuggedaboutit '''
+            something = fuggedaboutit
+    '''
     def __init__(self, dLev=1, comm="N/A"):
         self.debugLevel = debugLevel
         #self.log = "/path/to/log"
@@ -136,19 +135,53 @@ class ContextManager:
             if self.log: l.close()
         return True
 
+class Loader:
+    def __init__(self, desc="Loading...", end="Done.", timeout=0.1):
+        """
+        I got this (slightly modified) class for a spinning loading char from ted@stackoverflow:
+        https://stackoverflow.com/a/66558182/4329563
+        """
+        self.desc = desc
+        self.end = self.desc + " √"
+        self.timeout = timeout
+        self._thread = Thread(target=self._animate, daemon=True)
+        #self.steps = ["⢿", "⣻", "⣽", "⣾", "⣷", "⣯", "⣟", "⡿"]
+        self.steps = ["|", "/", "-", "\\"]
+        self.done = False
+    def start(self):
+        self._thread.start()
+        return self
+    def _animate(self):
+        for c in cycle(self.steps):
+            if self.done:
+                break
+            print(f"\r{self.desc} {c}", flush=False, end="")
+            sleep(self.timeout)
+    def __enter__(self):
+        self.start()
+    def stop(self):
+        self.done = True
+        cols = get_terminal_size((80, 20)).columns
+        print("\r" + " " * cols, end="", flush=True)
+        print(f"\r{self.end}", flush=True)
+    def __exit__(self, exc_type, exc_value, tb):
+        self.stop()
+
+
+
 class GibData:
     def __init__(self):
         self.lat = 0.0
         self.long = 0.0
         senBlirAlltSvart()
         try:
-            print("Loading geolocation database")
-            with open(globPath + 'data/geodata.db', 'rb') as f:
-                self.database = pickle.load(f)
-            # To make a human-readable file out of db:
-            # with open(globPath + 'data/geodata.text', "a+") as f:
-            #    for i in self.database:
-            #        f.write(str(i) + "\n")
+            with Loader("Loading geolocation database"):
+                with open(globPath + 'data/geodata.db', 'rb') as f:
+                    self.database = pickle.load(f)
+                # To make a human-readable file out of db:
+                # with open(globPath + 'data/geodata.text', "a+") as f:
+                #    for i in self.database:
+                #        f.write(str(i) + "\n")
 
         except:
             print("Geolocation database not found, building")
@@ -379,7 +412,7 @@ class Draw:
         global zoomLevel
         global menuChoice
         senBlirAlltSvart() # This just clears the screen, as defined in the styling template at the beginning of the script.
-        print("\33[38;48;5;233m" + "          "*1000) # An ugly way of painting the screen in the color I want.
+        print("\33[38;48;5;233m" + "          "*2000) # An ugly way of painting the screen in the color I want.
         mv(0,0) # Another styling function, used as a cleaner way to print positional ANSI codes.
         self.displayCursive(placeData['postalTown'])
         mapImg.display(xloc=26, yloc=10, cropL=30, cropR=30, cropT=10, cropB=10)
@@ -389,6 +422,7 @@ class Draw:
         d = placeData
         z = zoomLevel
         print(f"{p}{b}")
+        print(f"{mv(29,27)}{wiki.catchPhrase}")
         print(f"{mv(12,3)}LAT {d['lat']}")
         print(f"{mv(13,3)}LON {d['lon']}")
         print(f"{mv(14,3)}ZOOM {z}/22")
@@ -548,7 +582,6 @@ class Menu:
         if self.menuChoice == "C" or self.menuChoice == "c":
             draw.drawFrame()
             mv(35,0)
-            print("Getting police reports                                                          ")
             latestCrime.update()
             mv(35,0)
             print(latestCrime.text)
@@ -559,7 +592,7 @@ class Menu:
         if self.menuChoice == "U" or self.menuChoice == "u":
             draw.drawFrame()
             mv(35,0)
-            print("Getting citizen survey data                                                     ")
+            #print("Getting citizen survey data                                                     ")
             citizenSurvey.update()
             mv(35,0)
             print(citizenSurvey.text)
@@ -570,9 +603,9 @@ class Menu:
         if self.menuChoice == "P" or self.menuChoice == "p":
             draw.drawFrame()
             mv(35,0)
-            print("Getting election results                                                        ")
+            polls = politics.getPartyList()
             mv(35,0)
-            print(politics.getPartyList())
+            print(polls)
             print(f"{y}")
             self.menu()
 
@@ -636,17 +669,17 @@ class Menu:
             draw.drawFrame()
             self.section = "g"
             mv(35,0)
-            print("Looking for a random place")
-            placeData = bigData.gibRandom()
+            with Loader("Looking for a random place"):
+                placeData = bigData.gibRandom()
             print(y+"Found "+o+placeData['postalTown']+", "+placeData['municipality']+", "+placeData['county']+y)
-            print("Getting map data")
+            #print("Getting map data")
             map.update()
             wiki.update()
-            print("Getting income data")
-            economy.update()
-            print("Converting images")
-            mapImg = Image(name="tmp/map.jpg", width=118)
-            coatImg = Image(name="tmp/coat.png", width=32)
+            #print("Getting income data")
+            #economy.update()
+            with Loader("Converting images"):
+                mapImg = Image(name="tmp/map.jpg", width=118)
+                coatImg = Image(name="tmp/coat.png", width=32)
             draw.drawFrame()
             mv(35,0)
             print(fill(wiki.text, 110), y)
@@ -694,68 +727,72 @@ class Maps(GeneralApi):
             self.mapBoxApiKey = mapBoxApiKey
         self.update()
     def update(self):
-        self.urlList = [
-            "https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/url-",
-            self.indicator, "(",
-            str(placeData['lon']), ",",
-            str(placeData['lat']), ")/",
-            str(placeData['lon']), ",",
-            str(placeData['lat']), ",",
-            str(zoomLevel), "/",
-            str(self.width), "x",
-            str(self.height),
-            "?access_token=",
-            self.mapBoxApiKey,
-            "&logo=false"
-        ]
-        url = "".join(self.urlList)
-        self.getStuff(url, self.mapFileName)
+        with Loader("Getting map"):
+            self.urlList = [
+                "https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/url-",
+                self.indicator, "(",
+                str(placeData['lon']), ",",
+                str(placeData['lat']), ")/",
+                str(placeData['lon']), ",",
+                str(placeData['lat']), ",",
+                str(zoomLevel), "/",
+                str(self.width), "x",
+                str(self.height),
+                "?access_token=",
+                self.mapBoxApiKey,
+                "&logo=false"
+            ]
+            url = "".join(self.urlList)
+            self.getStuff(url, self.mapFileName)
 
 class Crimes(GeneralApi):
     # This class takes the current coordinates to get the latest police report from the area.
     # The response html code is a bit mangled by Google Translate, hence the mess below.
-    # https://brottsplatskartan.se/api/eventsNearby?lat=59.32&lng=18.06
     def __init__(self):
         self.update()
     def update(self):
-        self.urlList = ["https://brottsplatskartan.se/api/eventsNearby?lat=", str(placeData['lat']), "&lng=", str(placeData['lon'])]
-        self.url = "".join(self.urlList)
-        self.fileName = ""
-        self.crimeJSON = self.getStuff(self.url, self.fileName)
-        json_response = loads(self.crimeJSON)
-        with ease(2, "Exeption thrown if no police report is found"):
-            self.location = json_response["data"][0]["title_location"]
-            self.lat = json_response["data"][0]["lat"]
-            self.lon = json_response["data"][0]["lng"]
-            self.distance = round(float(bigData.distance(self.lat, self.lon, placeData['lat'], placeData['lon'])))
-            self.sweTitle = json_response["data"][0]["description"]
-            self.engTitle = r + translator.translate(self.sweTitle, src='sv', dest='en').text + nb + gr
-            self.sweContent = json_response["data"][0]["content"]
-            self.engContent = translator.translate(self.sweContent, src='sv', dest='en').text
-            self.engContent = self.engContent.replace("<br>", "\n")
-            self.engContent = self.engContent.replace(" <br /> ", "\n")
-            self.engContent = self.engContent.replace(" <br />", "\n")
-            self.engContent = self.engContent.replace("<br /> ", "\n")
-            self.engContent = self.engContent.replace("<p> ", "\n")
-            self.engContent = self.engContent.replace(" </p>", "")
-            self.engContent = self.engContent.replace(" <strong> ", b)
-            self.engContent = self.engContent.replace("<strong> ", b)
-            self.engContent = self.engContent.replace(" </strong> ", nb + ' ')
-            self.engContent = self.engContent.replace(" </strong>", nb + ' ')
-            self.engContent = self.engContent.replace("</strong> ", nb + ' ')
-            self.time = "\33[33m" + json_response["data"][0]["pubdate_iso8601"][:10] + " " + \
-                        json_response["data"][0]["pubdate_iso8601"][11:16] + p
-        if ease.ex:
-            self.engTitle = "The police in " + placeData['municipality'] + " haven't reported anything lately!"
-            self.engContent = ""
-            self.time = "N/A"
-            self.location = "N/A"
-            self.distance = "N/A"
-        self.engLines = self.engContent.splitlines()
-        self.text = p + "Latest police report from the area: " + self.time + " in " + self.location + " (" + str(self.distance) + "Km from current location)\n\n"
-        self.text += self.engTitle + "\n"
-        for line in self.engLines:
-            self.text += fill(line, 117, replace_whitespace=False) + "\n"
+        with Loader("Getting police reports"):
+            self.urlList = ["https://brottsplatskartan.se/api/eventsNearby?lat=", str(placeData['lat']), "&lng=", str(placeData['lon'])]
+            self.url = "".join(self.urlList)
+            self.fileName = ""
+            with ease(2, "brottsplatskartan.se seems to be down."):
+                self.crimeJSON = self.getStuff(self.url, self.fileName)
+                json_response = loads(self.crimeJSON)
+            if ease.ex:
+                pass #?
+            with ease(2, "Exeption thrown if no police report is found"):
+                self.location = json_response["data"][0]["title_location"]
+                self.lat = json_response["data"][0]["lat"]
+                self.lon = json_response["data"][0]["lng"]
+                self.distance = round(float(bigData.distance(self.lat, self.lon, placeData['lat'], placeData['lon'])))
+                self.sweTitle = json_response["data"][0]["description"]
+                self.engTitle = r + translator.translate(self.sweTitle, src='sv', dest='en').text + nb + gr
+                self.sweContent = json_response["data"][0]["content"]
+                self.engContent = translator.translate(self.sweContent, src='sv', dest='en').text
+                self.engContent = self.engContent.replace("<br>", "\n")
+                self.engContent = self.engContent.replace(" <br /> ", "\n")
+                self.engContent = self.engContent.replace(" <br />", "\n")
+                self.engContent = self.engContent.replace("<br /> ", "\n")
+                self.engContent = self.engContent.replace("<p> ", "\n")
+                self.engContent = self.engContent.replace(" </p>", "")
+                self.engContent = self.engContent.replace(" <strong> ", b)
+                self.engContent = self.engContent.replace("<strong> ", b)
+                self.engContent = self.engContent.replace(" </strong> ", nb + ' ')
+                self.engContent = self.engContent.replace(" </strong>", nb + ' ')
+                self.engContent = self.engContent.replace("</strong> ", nb + ' ')
+                self.time = "\33[33m" + json_response["data"][0]["pubdate_iso8601"][:10] + " " + \
+                            json_response["data"][0]["pubdate_iso8601"][11:16] + p
+            if ease.ex:
+                self.engTitle = "The police in " + placeData['municipality'] + " haven't reported anything lately!"
+                self.engContent = ""
+                self.time = "N/A"
+                self.location = "N/A"
+                self.distance = "N/A"
+            self.engLines = self.engContent.splitlines()
+            self.text = p + "Latest police report from the area: " + self.time + " in " + self.location + " (" + str(self.distance) + "Km from current location)\n\n"
+            self.text += self.engTitle + "\n"
+            for line in self.engLines:
+                self.text += fill(line, 117, replace_whitespace=False) + "\n"
 
 class Wikipedia(GeneralApi):
     def __init__(self):
@@ -768,63 +805,93 @@ class Wikipedia(GeneralApi):
         # reaching the punchline of some hilarious dad-joke. We wouldn't want that to happen, so the next line
         # of code is dedicated to you, Glenn. You're welcome.
         municipality = "Gothenburg" if placeData['municipality'] == "Göteborg" else placeData['municipality']
-        print("Getting wiki data")
-        fileName = ""
-        global ext
-        ext = ""
-        notFound = True
-        while notFound:
-            url = "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&titles="\
-            + municipality + "_Municipality" + ext + "&exchars=1000&exintro=1&explaintext=1&exsectionformat=plain"
-            wikiText = self.getStuff(url, fileName)
-            if b"Municipality may refer to" not in wikiText:
-                notFound = False
-            else:
-                ext = ",_Sweden"
-                sleep(0.2)
-        wikiTextDict = loads(wikiText)
-        with ease: self.text = list(wikiTextDict["query"]["pages"].values())[0]["extract"]
-        if ease.ex: self.text = "N/A"
-        wikiEntityUrl = "https://en.wikipedia.org/w/api.php?action=query&prop=pageprops&titles="\
-                        + municipality + "_Municipality" + ext + "&format=json"
-        wikiEntityJson = self.getStuff(wikiEntityUrl, fileName)
-        wikiEntityDict = loads(wikiEntityJson)
-        with ease:
-            wikiEntity = list(wikiEntityDict["query"]["pages"].values())[0]["pageprops"]["wikibase_item"]
-            wikiDataUrl = "https://www.wikidata.org/wiki/Special:EntityData/" + wikiEntity + ".json"
-            wikiDataJson = self.getStuff(wikiDataUrl, fileName)
-            wikiDataDict = loads(wikiDataJson)
-        print("Getting population data")
-        with ease:
-            population = wikiDataDict["entities"][wikiEntity]["claims"]["P1082"][-1]["mainsnak"]["datavalue"]["value"]["amount"]
-            self.population = round(float(population[1:]))
-        if ease.ex: self.population = "N/A"
-        print("Getting area data")
-        with ease:
-            area = wikiDataDict["entities"][wikiEntity]["claims"]["P2046"][0]["mainsnak"]["datavalue"]["value"]["amount"]
-            self.area = round(float(area[1:]))
-        if ease.ex: self.area = "N/A"
-        print("Calculating population density")
-        with ease: self.popDensity = round(self.population / self.area)
-        if ease.ex: self.popDensity = "N/A"
-        print("Getting coat of arms")
-        with ease:
-            coatImgName = wikiDataDict["entities"][wikiEntity]["claims"]["P94"][0]["mainsnak"]["datavalue"]["value"]
-            coatImgGetUrlPropUrl = "https://en.wikipedia.org/w/api.php?action=query&titles=Image:"\
-                                    + coatImgName + "&prop=imageinfo&iiprop=url&format=json"
-            coatImgUrlPropJson = self.getStuff(coatImgGetUrlPropUrl, fileName)
-            coatImgUrlPropDict = loads(coatImgUrlPropJson)
-            coatImgSvgUrl = list(coatImgUrlPropDict["query"]["pages"].values())[0]["imageinfo"][0]["url"]
-            coatImgUrl = coatImgSvgUrl.replace("commons", "commons/thumb") + "/124px-" + coatImgName + ".png"
-        if ease.ex: coatImgUrl = "https://qr.ax/m537"
-        self.getStuff(coatImgUrl, "tmp/coat.png")
+        # And now Gotland suddenly doesn't want to be a municipality anymore, but instead a "region"...
+        if placeData['municipality'] == "Gotland": municipality = "Region" 
+        muniOrGotland = "_Municipality" if placeData['municipality'] != "Gotland" else "_Gotland"
+        with Loader("Getting Wikipedia data"):
+            with ease:
+                fileName = ""
+                global ext
+                ext = ""
+                notFound = True
+                while notFound:
+                    url = "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&titles="\
+                    + municipality + muniOrGotland + ext + "&exchars=1000&exintro=1&explaintext=1&exsectionformat=plain"
+                    wikiText = self.getStuff(url, fileName)
+                    if b"Municipality may refer to" not in wikiText:
+                        notFound = False
+                    else:
+                        ext = ",_Sweden"
+                        sleep(0.2)
+                wikiTextDict = loads(wikiText)
+            with ease:
+                self.text = list(wikiTextDict["query"]["pages"].values())[0]["extract"]
+            if ease.ex: self.text = "N/A"
+            wikiEntityUrl = "https://en.wikipedia.org/w/api.php?action=query&prop=pageprops&titles="\
+                            + municipality + muniOrGotland + ext + "&format=json"
+            wikiEntityJson = self.getStuff(wikiEntityUrl, fileName)
+            wikiEntityDict = loads(wikiEntityJson)
+            with ease:
+                wikiEntity = list(wikiEntityDict["query"]["pages"].values())[0]["pageprops"]["wikibase_item"]
+                wikiDataUrl = "https://www.wikidata.org/wiki/Special:EntityData/" + wikiEntity + ".json"
+                wikiDataJson = self.getStuff(wikiDataUrl, fileName)
+                wikiDataDict = loads(wikiDataJson)
+        self.dialCode = "N/A"
+        #with Loader("Getting local dial code"):
+        #    with ease:
+        #        dialCode = wikiDataDict["entities"][wikiEntity]["claims"]["P473"][-1]["mainsnak"]["datavalue"]["value"]
+        #    if ease.ex: self.dialCode = "N/A"
+        # Turned out P473 isn't used for many muni's... Bummer, might hard-code a dict or fetch area codes from somewhere else.
+        with Loader("Getting population data"):
+            with ease:
+                population = wikiDataDict["entities"][wikiEntity]["claims"]["P1082"][-1]["mainsnak"]["datavalue"]["value"]["amount"]
+                self.population = round(float(population[1:]))
+            if ease.ex: self.population = "N/A"
+        with Loader("Getting area data"):
+            with ease:
+                area = wikiDataDict["entities"][wikiEntity]["claims"]["P2046"][0]["mainsnak"]["datavalue"]["value"]["amount"]
+                self.area = round(float(area[1:]))
+            if ease.ex: self.area = "N/A"
+        with Loader("Calculating population density"):
+            with ease: 
+                self.popDensity = round(self.population / self.area)
+            if ease.ex: self.popDensity = "N/A"
+        with Loader("Getting catchphrase"):
+            with ease:
+                self.catchPhrase = ""
+                catchPhraseDict = wikiDataDict["entities"][wikiEntity]["claims"]["P6251"]
+                for i in range(0,len(catchPhraseDict)):
+                    if (catchPhraseDict[i]["mainsnak"]["datavalue"]["value"]["language"] == "en"):
+                        self.catchPhrase = "\"" + catchPhraseDict[i]["mainsnak"]["datavalue"]["value"]["text"] + "\""
+                        break
+                    else:
+                        sweCatchPhrase = "\"" + catchPhraseDict[i]["mainsnak"]["datavalue"]["value"]["text"] + "\""
+                        engCatchPhrase = translator.translate(sweCatchPhrase, src='sv', dest='en').text
+                        self.catchPhrase = engCatchPhrase + " (tr.)"
+                if self.catchPhrase == "":
+                    self.catchPhrase = "\"" + catchPhraseDict[0]["mainsnak"]["datavalue"]["value"]["text"] + "\""
+                self.catchPhrase = placeData['municipality'] + ": " + self.catchPhrase
+            if ease.ex: self.catchPhrase = placeData['municipality'] + " is lame, they don't have a catchphrase."
+        self.catchPhrase = fill(self.catchPhrase, width=88)
+        with Loader("Getting coat of arms"):
+            with ease:
+                coatImgName = wikiDataDict["entities"][wikiEntity]["claims"]["P94"][0]["mainsnak"]["datavalue"]["value"]
+                coatImgGetUrlPropUrl = "https://en.wikipedia.org/w/api.php?action=query&titles=Image:"\
+                                        + coatImgName + "&prop=imageinfo&iiprop=url&format=json"
+                coatImgUrlPropJson = self.getStuff(coatImgGetUrlPropUrl, fileName)
+                coatImgUrlPropDict = loads(coatImgUrlPropJson)
+                coatImgSvgUrl = list(coatImgUrlPropDict["query"]["pages"].values())[0]["imageinfo"][0]["url"]
+                coatImgUrl = coatImgSvgUrl.replace("commons", "commons/thumb") + "/124px-" + coatImgName + ".png"
+            if ease.ex: coatImgUrl = "https://qr.ax/m537"
+            self.getStuff(coatImgUrl, "tmp/coat.png")
 
 class Economy:
     def __init__(self):
         self.update()
     def update(self):
-        self.salaryMedian = self.getSalaryMedian()
-        self.salaryMean = self.getSalaryMean()
+        with Loader("Getting income data"):
+            self.salaryMedian = self.getSalaryMedian()
+            self.salaryMean = self.getSalaryMean()
     def getSalaryMedian(self):
         medianPayload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07EjAggr","values":[placeData['muniCode']]}}, \
                         {"code":"Kon","selection":{"filter":"item","values":["1+2"]}}, \
@@ -864,79 +931,80 @@ class Politics:
     def __init__(self):
         self.text = self.getPartyList()
     def getPartyList(self):
-        payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07+BaraEjAggr","values":[placeData['muniCode']]}},\
-                  {"code":"ContentsCode","selection":{"filter":"item","values":["ME0104B2"]}},{"code":"Tid",\
-                   "selection":{"filter": "item","values":["2018"]}}],"response":{"format":"json"}}
-        with ease(2, "API response error"):
-            resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=dumps(payload))
-            # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
-            data = resp.text.encode().decode("utf-8-sig")
-        with ease(2, "Error evaluating election data"):
-            data = eval(data)
-        with ease(2, "Error parsing election data"):
-            parties = {}
-            parties["Vänsterpartiet"] = float(data["data"][6]["values"][0])
-            parties["Socialdemokraterna"] = float(data["data"][5]["values"][0])
-            parties["Miljöpartiet"] = float(data["data"][4]["values"][0])
-            parties["Centerpartiet"] = float(data["data"][1]["values"][0])
-            parties["Kristdemokraterna"] = float(data["data"][3]["values"][0])
-            parties["Liberalerna"] = float(data["data"][2]["values"][0])
-            parties["Moderaterna"] = float(data["data"][0]["values"][0])
-            parties["Sverigedemokraterna"] = float(data["data"][7]["values"][0])
-            parties["Övriga"] = float(data["data"][8]["values"][0])
-            logos = {}
-            logos["Moderaterna"] = ["111", "19", "(M) "]
-            logos["Centerpartiet"] = ["231", "29", "(C) "]
-            logos["Liberalerna"] = ["26",  "231","(L) "]
-            logos["Kristdemokraterna"] = ["231", "26", "(KD)"]
-            logos["Miljöpartiet"] = ["184", "34", "(MP)"]
-            logos["Socialdemokraterna"] = ["231", "160","(S) "]
-            logos["Vänsterpartiet"] = ["231", "124","(V) "]
-            logos["Sverigedemokraterna"] = ["33",  "184","(SD)"]
-            logos["Övriga"] = ["231", 239,"(*) "]
-            descr = {}
-            descr["Moderaterna"] = "Moderate Party [Liberal conservatism]"
-            descr["Centerpartiet"] = "Centre Party [Liberalism, Agrarianism]"
-            descr["Liberalerna"] = "Liberals [Liberalism, Social liberalism]"
-            descr["Kristdemokraterna"] = "Christian Democrats [Christian democracy]"
-            descr["Miljöpartiet"] = "Green Party [Green politics]"
-            descr["Socialdemokraterna"] = "Swedish Social Democratic Party [Social democracy]"
-            descr["Vänsterpartiet"] = "Left Party [Socialism, Feminist politics]"
-            descr["Sverigedemokraterna"] = "Sweden Democrats [Social conservatism, Nationalism]"
-            descr["Övriga"] = "Others"
-            name = [None] * 9
-            votes = [None] * 9
-            logo = [None] * 9
-            descrp = [None] * 9
-            i = 0
-            for key, value in sorted(parties.items(), key = itemgetter(1), reverse = True):
-                name[i] = key
-                votes[i] = value
-                logo[i] = logos[key]
-                descrp[i] = descr[key]
-                i = i + 1
-            politicsStr = p
-            politicsStr += "2018 Election Results for the " + placeData['municipality'] + " Municipal Assembly:                    \n"
-            eights = [u"\u258F", u"\u258E", u"\u258D", u"\u258C", u"\u258B", u"\u258A", u"\u2589", u"\u2588", ""]
-            for x in range(0,9):
-                fg = logo[x][0]
-                bg = logo[x][1]
-                barCol = co(bg, "233")
-                logod = f"{co(fg, bg)}{logo[x][2]}"
-                bar = (u"\u2588" * int(votes[x] // 1)) + eights[(floor((votes[x] % 1) / 0.125) ) -1]
-                politicsStr += f"\n{logod}{p}  {barCol}{bar}{p}{o} {str(votes[x])}% {p}{descrp[x]}\n"
-            politicsStr += f"\n\nGrossly generalized reference scale of the Swedish political spectrum:\n\n" \
-                         + f"{co(184,124)}  ☭  Far-left  {p} "
-            spectrum = ["(V)", "(S)", "(MP)", "(C)", "(KD)", "(L)", "(M)", "(SD)"]
-            for i in range(0,8):
-                for c in logo:
-                    if spectrum[i] in c[2]:
-                        politicsStr += f"{ co(c[0],c[1])}{c[2].replace(' ','')}{p} "
-            politicsStr += f"{co(184,19)}  卐 Far-right  {p}"
-        if ease.ex:
-            draw.drawFrame()
-            mv(36,0)
-            politicsStr = o + "Something went wrong while fetching data from statistikdatabasen.scb.se.\n\n"+p
+        with Loader("Getting election results"):
+            payload = {"query":[{"code":"Region","selection":{"filter":"vs:RegionKommun07+BaraEjAggr","values":[placeData['muniCode']]}},\
+                      {"code":"ContentsCode","selection":{"filter":"item","values":["ME0104B2"]}},{"code":"Tid",\
+                       "selection":{"filter": "item","values":["2018"]}}],"response":{"format":"json"}}
+            with ease(2, "API response error"):
+                resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0104/ME0104A/ME0104T1",data=dumps(payload))
+                # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
+                data = resp.text.encode().decode("utf-8-sig")
+            with ease(2, "Error evaluating election data"):
+                data = eval(data)
+            with ease(2, "Error parsing election data"):
+                parties = {}
+                parties["Vänsterpartiet"] = float(data["data"][6]["values"][0])
+                parties["Socialdemokraterna"] = float(data["data"][5]["values"][0])
+                parties["Miljöpartiet"] = float(data["data"][4]["values"][0])
+                parties["Centerpartiet"] = float(data["data"][1]["values"][0])
+                parties["Kristdemokraterna"] = float(data["data"][3]["values"][0])
+                parties["Liberalerna"] = float(data["data"][2]["values"][0])
+                parties["Moderaterna"] = float(data["data"][0]["values"][0])
+                parties["Sverigedemokraterna"] = float(data["data"][7]["values"][0])
+                parties["Övriga"] = float(data["data"][8]["values"][0])
+                logos = {}
+                logos["Moderaterna"] = ["111", "19", "(M) "]
+                logos["Centerpartiet"] = ["231", "29", "(C) "]
+                logos["Liberalerna"] = ["26",  "231","(L) "]
+                logos["Kristdemokraterna"] = ["231", "26", "(KD)"]
+                logos["Miljöpartiet"] = ["184", "34", "(MP)"]
+                logos["Socialdemokraterna"] = ["231", "160","(S) "]
+                logos["Vänsterpartiet"] = ["231", "124","(V) "]
+                logos["Sverigedemokraterna"] = ["33",  "184","(SD)"]
+                logos["Övriga"] = ["231", 239,"(*) "]
+                descr = {}
+                descr["Moderaterna"] = "Moderate Party [Liberal conservatism]"
+                descr["Centerpartiet"] = "Centre Party [Liberalism, Agrarianism]"
+                descr["Liberalerna"] = "Liberals [Liberalism, Social liberalism]"
+                descr["Kristdemokraterna"] = "Christian Democrats [Christian democracy]"
+                descr["Miljöpartiet"] = "Green Party [Green politics]"
+                descr["Socialdemokraterna"] = "Swedish Social Democratic Party [Social democracy]"
+                descr["Vänsterpartiet"] = "Left Party [Socialism, Feminist politics]"
+                descr["Sverigedemokraterna"] = "Sweden Democrats [Social conservatism, Nationalism]"
+                descr["Övriga"] = "Others"
+                name = [None] * 9
+                votes = [None] * 9
+                logo = [None] * 9
+                descrp = [None] * 9
+                i = 0
+                for key, value in sorted(parties.items(), key = itemgetter(1), reverse = True):
+                    name[i] = key
+                    votes[i] = value
+                    logo[i] = logos[key]
+                    descrp[i] = descr[key]
+                    i = i + 1
+                politicsStr = p
+                politicsStr += "2018 Election Results for the " + placeData['municipality'] + " Municipal Assembly:                    \n"
+                eights = [u"\u258F", u"\u258E", u"\u258D", u"\u258C", u"\u258B", u"\u258A", u"\u2589", u"\u2588", ""]
+                for x in range(0,9):
+                    fg = logo[x][0]
+                    bg = logo[x][1]
+                    barCol = co(bg, "233")
+                    logod = f"{co(fg, bg)}{logo[x][2]}"
+                    bar = (u"\u2588" * int(votes[x] // 1)) + eights[(floor((votes[x] % 1) / 0.125) ) -1]
+                    politicsStr += f"\n{logod}{p}  {barCol}{bar}{p}{o} {str(votes[x])}% {p}{descrp[x]}\n"
+                politicsStr += f"\n\nGrossly generalized reference scale of the Swedish political spectrum:\n\n" \
+                             + f"{co(184,124)}  ☭  Far-left  {p} "
+                spectrum = ["(V)", "(S)", "(MP)", "(C)", "(KD)", "(L)", "(M)", "(SD)"]
+                for i in range(0,8):
+                    for c in logo:
+                        if spectrum[i] in c[2]:
+                            politicsStr += f"{ co(c[0],c[1])}{c[2].replace(' ','')}{p} "
+                politicsStr += f"{co(184,19)}  卐 Far-right  {p}"
+            if ease.ex:
+                draw.drawFrame()
+                mv(36,0)
+                politicsStr = o + "Something went wrong fetching data from statistikdatabasen.scb.se\n\n"+p
         return politicsStr
 
 class CitizenSurvey:
@@ -945,62 +1013,63 @@ class CitizenSurvey:
     def update(self):
         self.text = self.getCitizenSurvey()
     def getCitizenSurvey(self):
-        year = 2019
-        noResult = True
-        while (noResult) and (year > 2009):
-            citizenSurveyPayload = {"query":[{"code":"Region","selection":{"filter":"item","values":[placeData['muniCode']]}},
-                {"code":"Kon","selection":{"filter":"item","values":["1+2"]}},
-                {"code": "MedborNRI","selection": {"filter": "item","values": [
-                "Fr A8:1", "Fr A9:1", "Fr A7:1", "Fr A7:2", "Fr A7:3", "Fr A1:1", "Fr A2:1",
-                "Fr A2:2", "Fr A3:1", "Fr A4:1", "Fr A4:2", "Fr A4:3", "Fr A5:1", "Fr A5:2",
-                "Fr A5:3", "Fr A6:1", "Fr A6:2", "Fr A6:3", "Fr A6:4", "Fr A6:5" ]}},
-                {"code":"ContentsCode","selection":{"filter":"item","values":["000000WO"]}},
-                {"code":"Tid","selection":{"filter":"item","values":[str(year)]}}],"response":{"format":"json"}}
-            with ease(2, "API response error"):
-                resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0003/MedborgarenA",data=dumps(citizenSurveyPayload))
-                # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
-                data = resp.text.encode().decode("utf-8-sig")
-            with ease(2, "Error evaluating survey data"):
-                data = eval(data)
-            if str( data["data"][0]["values"][0] ) == "..":
-                year=year-1
-            else:
-                noResult = False
-        surveyText = f"{o}The citizens of " + placeData["municipality"] + f" answered the following questions about their municipality in {year}:{y}\n\n"
-        questions = [
-            "How pleased are you in general with the municipality as a place to live in?",
-            "Would you recommend your friends to move here?",
-            "What do you think of...\n...the possibilities to get employment within a reasonable distance?",
-            "...the availability of university or college educations within a reasonable distance?",
-            "...the availability of other educations within a reasonable distance?",
-            "...the possibilities to find good housing?",
-            "...the availability of bicycle lanes and walkways?",
-            "...the possibilities to use public transport for travelling?",
-            "...the availability of long distance travel connections?",
-            "...the availability of grocery stores within a reasonable distance?",
-            "...the availability of other stores and services within a reasonable distance?",
-            "...the availability of coffee shops/bars/restaurants within a reasonable distance?",
-            "...the availability of recreation areas, parks and nature?",
-            "...the possibilities to exercise hobbies such as sports, culture, outdoor life, club activities?",
-            "...the availability of sports events?",
-            "...the availability of culture events?",
-            "...the availability of entertainment?",
-            "How safe do you feel outdoors during evenings and nights?",
-            "How safe do you feel against threats, muggings and assault?",
-            "How safe do you feel against home invasions?"
-        ]
-        with ease(2, "Error parsing survey data"):
-            x = 0
-            for question in questions:
-                surveyText += question + f" {o}" + str(data["data"][x]["values"][0]) + f"/10{y}\n"
-                x=x+1
-            pass
-        if ease.ex:
-            surveyText = "N/A"
-        if noResult:
-            surveyText = f"{placeData['municipality']} municipality has chosen not to use this citizen survey.\n" \
-                       + f"There might be a local variant, try searching for:" \
-                       + f"\"{placeData['municipality']}s kommun medborgarundersökning\" on the web."
+        with Loader("Getting citizen survey"):
+            year = 2019
+            noResult = True
+            while (noResult) and (year > 2009):
+                citizenSurveyPayload = {"query":[{"code":"Region","selection":{"filter":"item","values":[placeData['muniCode']]}},
+                    {"code":"Kon","selection":{"filter":"item","values":["1+2"]}},
+                    {"code": "MedborNRI","selection": {"filter": "item","values": [
+                    "Fr A8:1", "Fr A9:1", "Fr A7:1", "Fr A7:2", "Fr A7:3", "Fr A1:1", "Fr A2:1",
+                    "Fr A2:2", "Fr A3:1", "Fr A4:1", "Fr A4:2", "Fr A4:3", "Fr A5:1", "Fr A5:2",
+                    "Fr A5:3", "Fr A6:1", "Fr A6:2", "Fr A6:3", "Fr A6:4", "Fr A6:5" ]}},
+                    {"code":"ContentsCode","selection":{"filter":"item","values":["000000WO"]}},
+                    {"code":"Tid","selection":{"filter":"item","values":[str(year)]}}],"response":{"format":"json"}}
+                with ease(2, "API response error"):
+                    resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/ME/ME0003/MedborgarenA",data=dumps(citizenSurveyPayload))
+                    # The response data is preceded with a BOM signature, so it can't be used as a dict directly (we have to shave it off first)
+                    data = resp.text.encode().decode("utf-8-sig")
+                with ease(2, "Error evaluating survey data"):
+                    data = eval(data)
+                if str( data["data"][0]["values"][0] ) == "..":
+                    year=year-1
+                else:
+                    noResult = False
+            surveyText = f"{o}The citizens of " + placeData["municipality"] + f" answered the following questions about their municipality in {year}:{y}\n\n"
+            questions = [
+                "How pleased are you in general with the municipality as a place to live in?",
+                "Would you recommend your friends to move here?",
+                "What do you think of...\n...the possibilities to get employment within a reasonable distance?",
+                "...the availability of university or college educations within a reasonable distance?",
+                "...the availability of other educations within a reasonable distance?",
+                "...the possibilities to find good housing?",
+                "...the availability of bicycle lanes and walkways?",
+                "...the possibilities to use public transport for travelling?",
+                "...the availability of long distance travel connections?",
+                "...the availability of grocery stores within a reasonable distance?",
+                "...the availability of other stores and services within a reasonable distance?",
+                "...the availability of coffee shops/bars/restaurants within a reasonable distance?",
+                "...the availability of recreation areas, parks and nature?",
+                "...the possibilities to exercise hobbies such as sports, culture, outdoor life, club activities?",
+                "...the availability of sports events?",
+                "...the availability of culture events?",
+                "...the availability of entertainment?",
+                "How safe do you feel outdoors during evenings and nights?",
+                "How safe do you feel against threats, muggings and assault?",
+                "How safe do you feel against home invasions?"
+            ]
+            with ease(2, "Error parsing survey data"):
+                x = 0
+                for question in questions:
+                    surveyText += question + f" {o}" + str(data["data"][x]["values"][0]) + f"/10{y}\n"
+                    x=x+1
+                pass
+            if ease.ex:
+                surveyText = "N/A"
+            if noResult:
+                surveyText = f"{placeData['municipality']} municipality has chosen not to use this standard citizen survey.\n" \
+                           + f"There might be a local variant, try searching for " \
+                           + f"\"{placeData['municipality']}s kommun medborgarundersökning\" on the web."
         return surveyText
 
 class Dating:
@@ -1044,13 +1113,16 @@ class Dating:
                 "selection":{"filter":"agg:Ålder5år","values":agesQuery}},{"code":"Kon","selection":{"filter":"item",\
                 "values":gender}},{"code":"ContentsCode","selection":{"filter":"item","values":["BE0101N1"]}},\
                 {"code":"Tid","selection":{"filter":"item","values":["2017"]}}],"response":{"format":"json"}}
-        resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/BE/BE0101/BE0101A/BefolkningNy",data=dumps(payload))
-        # The response data is preceded with a BOM signature, so it can't be used as a dict directly. We get rid of it by encoding it
-        # and then decoding it again:
-        data = resp.text.encode().decode("utf-8-sig")
-        try:
-            data = eval(data)
-            draw.drawFrame()
+        draw.drawFrame()
+        mv(35,0)
+        with Loader("Getting marital status data"):
+            with ease:
+                resp = post("http://api.scb.se/OV0104/v1/doris/sv/ssd/START/BE/BE0101/BE0101A/BefolkningNy",data=dumps(payload))
+                # The response data is preceded with a BOM signature, so it can't be used as a dict directly. We get rid of it by encoding it
+                # and then decoding it again:
+                data = resp.text.encode().decode("utf-8-sig")
+                data = eval(data)
+        with ease:
             mv(35,0)
             agesTot = len(agesQuery)
             agesTot *= len(gender)
@@ -1088,10 +1160,10 @@ class Dating:
             print(f"{b}{y}Divorced: {nb}{g}{str(divorced)}\n")
             print(f"{b}{y}Widows/Widowers: {nb}{g}{str(widow)}\n")
             print(alloff)
-        except:
+        if ease.ex:
             draw.drawFrame()
             mv(36,0)
-            print(f"{o}Something went wrong fetching data from statistikdatabasen.scb.se\n\n{alloff}")
+            print(f"{o}A fatal error occured while calculating your dating odds. Don't take it personally?\n\n{alloff}")
 
 class Search:
     def __init__(self):
@@ -1183,6 +1255,10 @@ from textwrap import dedent, fill
 from requests import Session, post
 from json import loads, dumps
 from googletrans import Translator
+from textwrap import fill
+from itertools import cycle
+from shutil import get_terminal_size
+from threading import Thread
 
 zoomLevel = defaultZoomLevel
 
@@ -1194,19 +1270,23 @@ economy = Economy()
 draw = Draw()
 wiki = Wikipedia()
 map = Maps(300, 200, "tmp/map.jpg")
-translator = Translator()
+with Loader("Loading translator"):
+    translator = Translator()
 latestCrime = Crimes()
 dating = Dating()
 politics = Politics()
 citizenSurvey = CitizenSurvey()
-search = Search()
-menu = Menu()
+with Loader("Loading search"):
+    search = Search()
+with Loader("Loading menu"):
+    menu = Menu()
 
-# Convert images to ANSI escape codes:
-mapImg = Image(name="tmp/map.jpg", width=118)
-coatImg = Image(name="tmp/coat.png", width=32)
-frameImg = Image(name="data/frame.png", width=25)
-menuImg = Image(name="data/meny.png", width=117)
+with Loader("Converting images"):
+    # Convert images to ANSI escape codes:
+    mapImg = Image(name="tmp/map.jpg", width=118)
+    coatImg = Image(name="tmp/coat.png", width=32)
+    frameImg = Image(name="data/frame.png", width=25)
+    menuImg = Image(name="data/meny.png", width=117)
 
 # Draw screen and show Wikipedia entry:
 draw.drawFrame()
