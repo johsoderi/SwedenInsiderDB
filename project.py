@@ -11,7 +11,7 @@
 
 #----/ SETTINGS /-----------------------------------------------------------------------------------------------#
 colorMode = 24 # 8 (8-bit, 256 colors) or 24 (24-bit, True Color). Default: 24
-debugLevel = 1 # 0: Debug off, 1: Critical exceptions, 2: All exceptions. See class "ContextManager". Default: 1
+debugLevel = 0 # 0: Debug off, 1: Critical exceptions, 2: All exceptions. See class "ContextManager". Default: 1
 mapBoxApiKey = "MAPBOX-API-KEY-GOES-HERE" # Alternatively, create file apikey.txt and put api key as first line.
 defaultZoomLevel = 2 # Possible values: 1 - 22. Default: 2
 #---------------------------------------------------------------------------------------------------------------#
@@ -182,6 +182,15 @@ class GibData:
                 # with open(globPath + 'data/geodata.text', "a+") as f:
                 #    for i in self.database:
                 #        f.write(str(i) + "\n")
+                #
+                # Example for updating values in db:
+                # for i in self.database:
+                #     if i['municipality'] == "Heby":
+                #         i['county'] = "Uppsala"
+                #         i['muniCode'] = "0331"
+                # with open(globPath + 'data/geodata.db', 'wb') as f:
+                #     pickle.dump(self.database, f, pickle.HIGHEST_PROTOCOL)
+
 
         except:
             print("Geolocation database not found, building")
@@ -592,7 +601,6 @@ class Menu:
         if self.menuChoice == "U" or self.menuChoice == "u":
             draw.drawFrame()
             mv(35,0)
-            #print("Getting citizen survey data                                                     ")
             citizenSurvey.update()
             mv(35,0)
             print(citizenSurvey.text)
