@@ -8,11 +8,13 @@ It aims to collect information about a place from different sources and present 
 
 To be completely honest though, it's probably more suited as a prop in an 80's action movie than anything else. But if you can stand the low-res graphics, you might find it interesting to just browse around the country! I've actually learned a whole lot while testing. Anyway, you can see it in action below (~~but please disregard the fact that two unrelated police reports shown in the video are about men masturbating in public. I'm pretty sure it's not <i>that</i> common!~~ You see? Not a single one in the new example vid!)
 
-<b>Browsing around:</b>![](https://me.qr.ax/sidb/browsing3.mp4)
+<b>Browsing around</b>
+<br>
+![](https://me.qr.ax/sidb/browsing3.mp4)
 
 ## Prerequisites
 
-* The project is developed and tested under <b>macOS 10.14.6 & Python 3.7.0</b>. It runs pretty much as-is in Linux, but running it in Windows will more than likely need some tinkering.
+* The project is developed and tested under <b>macOS 11.4 & Python 3.9.2</b>. It runs pretty much as-is in Linux, but running it in Windows will more than likely need some tinkering.
 * It uses a bunch of modules (weighing in at about <b>300MiB of disk space</b>), installed inside `SwedenInsiderDB/tmp/VirtEnv`
 * You will need an <b>XTerm</b> compatible terminal emulator capable of showing <b>256 colors (8-bit)</b> or <b>"True Color" (24-bit)</b>, such as iTerm2 for macOS. Terminal.app won't show the colors correctly in the default 24-bit mode, but you can change mode by setting the variable `colorMode` in `SwedenInsiderDB/project.py`.
 * A <b>MapBox API key</b>, which you can get for free on mapbox.com. The program runs without it, but you won't see the map.
@@ -22,7 +24,16 @@ To be completely honest though, it's probably more suited as a prop in an 80's a
 * Terminal size: 118 * 62 (though unusually long police reports may require a taller window)
 * Font: PT Mono Regular 12p (or any font that displays things correctly, you'll see what looks good)
 
+## Known bugs
+* If a police report is really long, it will f up the layout. I don't really want to truncate them though, just zoom out and hit c again!
+* If one political party got close to 100% of the votes, that line would wrap in an ugly way. But that, like, doesn't happen (afaik).
+
 ## Usage
+
+You can play around with a live version at https://www.anyfiddle.com/p/johsoderi/q9ebkopd
+
+#### OR
+
 Clone the repository:
 ```
 $ git clone https://gitlab.com/johsoderi/SwedenInsiderDB.git
@@ -47,7 +58,9 @@ Since the demise of postnummeruppror.nu, the above no longer happens and a stati
 
 If anyone is interested in the last file I downloaded from postnummeruppror, I made it available [here](https://me.qr.ax/sidb/samples-with-coordinates.osm.xml) (35.6MB).
 
-<b>First run (downloading new location data, building db, etc):</b>![](https://me.qr.ax/sidb/firstrun.mp4)
+<b>First run (downloading new location data, building db, etc):</b>
+<br>
+![](https://me.qr.ax/sidb/firstrun.mp4)
 
 When all things are in place, the script will call the API's and present you with some basic stats on Stockholm, Sweden along with a crude map and the municipality's coat of arms.
 You will also see a menu with the following options:
@@ -75,7 +88,7 @@ Quits the application.
 ## Built With
 
 * [img_term](https://github.com/JonnoFTW/img_term) - Jonathan Mackenzie's 'img-term.py' converts the images to ANSI color codes. Thanks for sharing it, those ANSI graphics are just beautiful :)
-#### For a list of dependencies, please see /misc/requirements.txt.
+#### For a list of dependencies, see /misc/requirements.txt.
 
 ### API:s
 * [Brottsplatskartan](https://brottsplatskartan.se/) - Offers a free API for police reports.
