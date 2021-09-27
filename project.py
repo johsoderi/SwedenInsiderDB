@@ -189,7 +189,7 @@ class GibData:
                 #         i['county'] = "Uppsala"
                 #         i['muniCode'] = "0331"
                 # with open(globPath + 'data/geodata.db', 'wb') as f:
-                #     pickle.dump(self.database, f, pickle.HIGHEST_PROTOCOL)
+                #     pickle.dump(self.database, f, 4) # 4: For compatibility with older python versions (3.4+)
 
 
         except:
